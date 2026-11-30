@@ -1,0 +1,22 @@
+name: Housekeeping - Clear old packages and containers from registry
+run-name: Housekeeping - Clear old packages and containers from registry
+
+on:
+  deployment:
+  workflow_dispatch:
+
+permissions:
+  packages: write
+
+jobs:
+  docker-cleanup-frontend:
+    if: github.repository_owner == 'Stafraen-Heilsa'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete all untagged versions except latest 3
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: 'TEMPLATE-ui-web'
+          package-type: 'container'
+          min-versions-to-keep: 3
+          delete-only-untagged-versions: 'true'

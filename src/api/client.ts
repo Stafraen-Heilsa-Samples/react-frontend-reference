@@ -1,0 +1,126 @@
+import type { ApiError } from './types';
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function getString(obj: Record<string, unknown>, key: string): string | undefined {
+  const v = obj[key];
+  return typeof v === 'string' ? v : undefined;
+}
+
+function parseErrorBody(errorBody: unknown, status: number): ApiError {
+  const parsed = isRecord(errorBody) ? errorBody : {};
+  return {
+    status,
+    title: getString(parsed, 'title') ?? `Error ${status}`,
+    detail: getString(parsed, 'detail'),
+    traceId: getString(parsed, 'traceId'),
+  };
+}
+
+async function handleResponse<T>(response: Response): Promise<T> {
+  if (response.status === 401) {
+    throw createApiError(401, 'Unauthorized', 'Please log in again.');
+  }
+
+  if (!response.ok) {
+    const errorBody: unknown = await response.json().catch(() => null);
+    throw parseErrorBody(errorBody, response.status);
+  }
+
+  if (response.status === 204) {
+    return undefined as unknown as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
+function createApiError(status: number, title: string, detail?: string): ApiError {
+  return { status, title, detail };
+}
+
+function buildUrl(path: string, params?: Record<string, string>): string {
+  const url = new URL(`${BASE_URL}${path}`, window.location.origin);
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        url.searchParams.append(key, value);
+      }
+    });
+  }
+  return url.toString();
+}
+
+function getJsonHeaders(): HeadersInit {
+  return {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
+}
+
+function getAcceptHeaders(): HeadersInit {
+  return {
+    'Accept': 'application/json',
+  };
+}
+
+export const client = {
+  get: async <T>(url: string, params?: Record<string, string>): Promise<T> => {
+    const response = await fetch(buildUrl(url, params), {
+      method: 'GET',
+      headers: getAcceptHeaders(),
+      credentials: 'include',
+    });
+    return handleResponse<T>(response);
+  },
+
+  post: async <T>(url: string, body?: unknown): Promise<T> => {
+    const response = await fetch(buildUrl(url), {
+      method: 'POST',
+      headers: getJsonHeaders(),
+      credentials: 'include',
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return handleResponse<T>(response);
+  },
+
+  put: async <T>(url: string, body?: unknown): Promise<T> => {
+    const response = await fetch(buildUrl(url), {
+      method: 'PUT',
+      headers: getJsonHeaders(),
+      credentials: 'include',
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return handleResponse<T>(response);
+  },
+
+  delete: async (url: string): Promise<void> => {
+    const response = await fetch(buildUrl(url), {
+      method: 'DELETE',
+      headers: getAcceptHeaders(),
+      credentials: 'include',
+    });
+    await handleResponse<void>(response);
+  },
+
+  getBlob: async (url: string, params?: Record<string, string>): Promise<Blob> => {
+    const response = await fetch(buildUrl(url, params), {
+      method: 'GET',
+      credentials: 'include',
+    });
+
+    if (response.status === 401) {
+      throw createApiError(401, 'Unauthorized', 'Please log in again.');
+    }
+
+    if (!response.ok) {
+      const errorBody: unknown = await response.json().catch(() => null);
+      throw parseErrorBody(errorBody, response.status);
+    }
+
+    return response.blob();
+  },
+};

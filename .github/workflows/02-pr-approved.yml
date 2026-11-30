@@ -1,0 +1,140 @@
+name: TEMPLATE-ui-web update docker images
+run-name: ${{ github.event.pull_request.head.ref }} | 2/2 (review approved, packaging and deploying)
+
+on:
+  pull_request_review:
+    types: [ submitted ]
+  workflow_dispatch:
+
+jobs:
+  ###########################################################
+  verify:
+    if: github.repository_owner == 'Stafraen-Heilsa'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pr_name.outputs.version }}
+      prefix: ${{ steps.pr_name.outputs.prefix }}
+      prid: ${{ steps.pr_name.outputs.prid }}
+      sha: ${{ steps.pr_name.outputs.sha }}
+    steps:
+      - name: Verify Pull Request Name
+        uses: Stafraen-Heilsa/github-actions/general/verify-pr-name@main
+        id: pr_name
+
+      - name: VERSION
+        run: echo '${{ steps.pr_name.outputs.version }}'
+
+  ###########################################################
+  tag-branch:
+    if: github.event.review.state == 'approved' && (needs.verify.outputs.prefix == 'release' || needs.verify.outputs.prefix == 'qa' || needs.verify.outputs.prefix == 'test')
+    runs-on: ubuntu-latest
+    needs:
+      - verify
+    steps:
+      - name: Create the tag
+        uses: Stafraen-Heilsa/github-actions/general/create-git-tag@main
+        id: tag_create
+        with:
+          tag-name: ${{needs.verify.outputs.prefix}}-${{needs.verify.outputs.version}}
+          checkout-ref: ${{ github.event.pull_request.head.ref }}
+
+  ###########################################################
+  docker-repo-TEMPLATE-ui-web:
+    if: github.event.review.state == 'approved' && (needs.verify.outputs.prefix == 'release' || needs.verify.outputs.prefix == 'qa' || needs.verify.outputs.prefix == 'test')
+    runs-on: ubuntu-latest
+    needs:
+      - verify
+      - tag-branch
+    permissions: write-all
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download Docker artifact from build workflow
+        uses: dawidd6/action-download-artifact@v24
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: 01-pr-submitted.yml
+          name: TEMPLATE-ui-web-docker
+          path: .
+          search_artifacts: true
+
+      - name: Load the Docker image
+        run: docker load -i TEMPLATE-ui-web-${{ needs.verify.outputs.version }}.tar
+
+      - name: Tag Docker image
+        run: |
+          docker tag TEMPLATE-ui-web:${{ needs.verify.outputs.version }} ${{ vars.CONTAINER_REGISTRY }}/TEMPLATE-ui-web:${{ needs.verify.outputs.version }}
+          docker tag TEMPLATE-ui-web:${{ needs.verify.outputs.sha }} ${{ vars.CONTAINER_REGISTRY }}/TEMPLATE-ui-web:${{ needs.verify.outputs.sha }}
+
+      - name: Push Docker Image
+        run: docker push ${{ vars.CONTAINER_REGISTRY }}/TEMPLATE-ui-web:${{ needs.verify.outputs.version }}
+
+  ###########################################################
+  update-argos-cd-files:
+    runs-on: ubuntu-latest
+    needs:
+      - verify
+      - docker-repo-TEMPLATE-ui-web
+    permissions: write-all
+    steps:
+      - name: Download kube config files from service build job
+        uses: dawidd6/action-download-artifact@v24
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: '01-pr-submitted.yml'
+          name: .kubefiles__${{ needs.verify.outputs.sha }}
+          path: '.kube/'
+          search_artifacts: true
+
+      # The token must be minted in the SAME job that uses it, it cannot be
+      # passed between jobs. It expires after 1 hour.
+      #
+      # The ArgoCD repositories are listed because deploy-argocd-files
+      # picks one at runtime from build-type, which is not known until the job
+      # runs. Narrowing to one would 403 on qa/ and release/ branches.
+      - name: Mint a GitHub App token for the ArgoCD infrastructure repositories
+        id: app_token
+        uses: Stafraen-Heilsa/github-actions/apps/StafraenHeilsaApp@main
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-contents: write      # Check out the ArgoCD repo and push a commit
+          repositories: |
+            <env>-argo-infra-repo
+
+      - name: Update ArgoCD files
+        uses: Stafraen-Heilsa/github-actions/kube/deploy-argocd-files@main
+        with:
+          k8s-repo-token: ${{ steps.app_token.outputs.token }}
+          service-name: 'TEMPLATE-ui-web'
+          kube-folder: '.kube'
+          build-type: ${{ needs.verify.outputs.prefix }}
+
+  ###########################################################
+  auto-close-empty-pr:
+    needs:
+      - verify
+      - update-argos-cd-files
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: write
+    steps:
+      - name: Auto-Close if empty PR
+        uses: Stafraen-Heilsa/github-actions/general/auto-close-pr@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}

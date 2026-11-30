@@ -1,0 +1,122 @@
+name: TEMPLATE-ui-web build and test
+run-name: ${{ github.head_ref }} | 1/2 (build, test, wait for review)
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    if: github.repository_owner == 'Stafraen-Heilsa'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pr_name.outputs.version }}
+      prefix: ${{ steps.pr_name.outputs.prefix }}
+      prid: ${{ steps.pr_name.outputs.prid }}
+      sha: ${{ steps.pr_name.outputs.sha }}
+    steps:
+      - name: Check out the source code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify Pull Request Name
+        id: pr_name
+        uses: Stafraen-Heilsa/github-actions/general/verify-pr-name@main
+
+      - name: Version
+        run: echo "${{ steps.pr_name.outputs.version }}"
+
+  build-docker-frontend:
+    runs-on: ubuntu-latest
+    needs:
+      - verify
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run build
+        run: npm run build
+
+      - name: Update the kube folder values.yaml with release information
+        shell: bash
+        run: |
+          : Update the kube folder values.yaml with release information
+          echo needs.verify.outputs.version: ${{ needs.verify.outputs.version }}
+          find . -type f -name 'values.yaml' -exec sed -i 's/\(CONTAINER_TAG: \).*/\1${{ needs.verify.outputs.version }}/' {} +
+          find . -type f -name 'values.yaml' -exec cat {} +
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: |
+            TEMPLATE-ui-web:${{ needs.verify.outputs.version }}
+            TEMPLATE-ui-web:${{ needs.verify.outputs.sha }}
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || 'https://localhost' }}
+          outputs: type=docker,dest=TEMPLATE-ui-web-${{ needs.verify.outputs.version }}.tar
+
+      - name: Upload Docker Image artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: TEMPLATE-ui-web-docker
+          path: TEMPLATE-ui-web-${{ needs.verify.outputs.version }}.tar
+
+      - name: Upload kube configuration for next jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: .kubefiles__${{ needs.verify.outputs.sha }}
+          path: .kube
+          include-hidden-files: true
+
+      - name: Upload workflow configuration for next jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: .githubfiles__${{ needs.verify.outputs.sha }}
+          path: .github
+          include-hidden-files: true
+
+  ###########################################################
+  auto-approve-pr:
+    runs-on: ubuntu-latest
+    needs:
+      - verify
+      - build-docker-frontend
+    steps:
+      # The token must be minted in the SAME job that uses it, it cannot be
+      # passed between jobs. It is scoped to this repository only and expires
+      # after 1 hour.
+      #
+      # permission-members is required, not defensive: general/auto-approve-pr
+      # calls teams.getMembershipForUserInOrg on the release/*-prerelease* path.
+      - name: Mint a GitHub App token for the approval
+        id: app_token
+        uses: Stafraen-Heilsa/github-actions/apps/StafraenHeilsaApp@main
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-pull-requests: write # Create and submit the approval review
+          permission-members: read        # Team membership check on release/*-prerelease*
+
+      - name: Automatically approve PRs if possible
+        uses: Stafraen-Heilsa/github-actions/general/auto-approve-pr@main
+        id: auto_approve_pr
+        with:
+          repository: ${{ github.repository }}
+          prid: ${{needs.verify.outputs.prid}}
+          github-token: ${{ steps.app_token.outputs.token }}

@@ -1,0 +1,12 @@
+node_modules
+.git
+.github
+.kube
+.agent
+.agents
+docs
+guidelines
+tests
+*.md
+.gitignore
+.dockerignore
