@@ -1,0 +1,13 @@
+<Project>
+
+    <!--
+     No tests or other checks should be run for test code
+     -->
+    <PropertyGroup>
+		<RunCodeAnalysis>false</RunCodeAnalysis>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+        <WarningLevel>0</WarningLevel>
+    </PropertyGroup>
+    
+</Project>

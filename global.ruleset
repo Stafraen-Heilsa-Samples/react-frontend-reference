@@ -1,0 +1,47 @@
+<RuleSet Name="Perlang StyleCop rules" ToolsVersion="15.0">
+    <!--
+      Stylecop defaults can be found here: https://github.com/DotNetAnalyzers/StyleCopAnalyzers/blob/master/StyleCop.Analyzers/StyleCop.Analyzers.CodeFixes/rulesets/StyleCopAnalyzersDefault.ruleset
+      -->
+    <Rules AnalyzerId="StyleCop.Analyzers" RuleNamespace="StyleCop.Analyzers">
+        <Rule Id="SA1633" Action="None"/>       <!-- File should have header -->
+        <Rule Id="SA1516" Action="None"/>       <!-- Elements should be separated by blank line -->
+
+        <!-- Relaxing this requirement, as we do not want properties in the external Contract classes to have the gets or sets prefix -->
+        <Rule Id="SA1623" Action="None"/>       <!-- The property's documentation summary text should begin with: 'Gets or sets' -->
+
+        <!-- Relaxing some of the more tight documentation requiements that don't yield hard benefits all of the time -->
+        <Rule Id="SA1629" Action="None"/>       <!-- Documentation text should end with a period -->
+        <Rule Id="SA1614" Action="None"/>       <!-- Element parameter documentation should have text -->
+        <Rule Id="SA1616" Action="None"/>       <!-- Return element must be documented -->
+
+        <!-- This is unnecessary since modern IDEs do a good job of differentiating between these with color -->
+        <Rule Id="SA1101" Action="None"/>       <!-- Prefix local calls with this -->
+
+        <!-- It can be useful to document the "else // condition-here". -->
+        <Rule Id="SA1108" Action="None"/>       <!-- Block statements should not contain embedded comments -->
+
+        <!-- This rule conflicts with sonarlint code styling -->
+        <Rule Id="SA1206" Action="None"/>       <!-- The 'required' modifier should appear before 'public' -->
+
+        <!-- This rule makes method chaining too verbose -->
+        <Rule Id="SA1116" Action="None"/>       <!-- The parameters should begin on the line after the declaration, whenever the parameter span across multiple lines -->
+
+        <!-- This makes dependency injection difficult -->
+        <Rule Id="SA107" Action="None"/>       <!-- Parameters for a function must not exceed 7 -->
+    </Rules>
+
+    <Rules AnalyzerId="SonarAnalyzer.CSharp" RuleNamespace="SonarAnalyzer.CSharp">
+        <Rule Id="S927" Action="None"/>         <!-- All declarations of an object or function should use the same names and type qualifiers -->
+        <Rule Id="S2479" Action="None"/>        <!-- Whitespace and control characters in string literals should be explicit -->
+        <Rule Id="S3260" Action="None"/>        <!-- Private classes or records which are not derived in the current assembly should be marked as 'sealed' -->
+        <Rule Id="S3267" Action="None"/>        <!-- Loops should be simplified with "LINQ" expressions -->
+        <Rule Id="S6602" Action="None"/>        <!-- "Find" method should be used instead of the "FirstOrDefault" extension -->
+    </Rules>
+
+    <Rules AnalyzerId="Microsoft.CodeAnalysis.CSharp" RuleNamespace="Microsoft.CodeAnalysis.CSharp">
+        <Rule Id="NU1901" Action="None" />
+        <Rule Id="NU1902" Action="None" />
+        <Rule Id="NU1903" Action="None" />
+        <Rule Id="NU1904" Action="None" />
+    </Rules>
+</RuleSet>

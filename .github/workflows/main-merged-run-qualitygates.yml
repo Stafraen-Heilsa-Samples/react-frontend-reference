@@ -1,0 +1,64 @@
+#
+# Main Branch workflow
+# This is run when the main branch is updated directly by a bypass-push, only used for admins to verify that
+# the build is OK. Only necessary for repos that allow bypass-pushes
+# Used to update sonarcloud quality information for the long lived main branch
+# Tasks:
+#   1. Lints and unit-tests the React UI
+#   2. Builds (including the React UI, through the MSBuild target) and runs SonarCloud tests for the solution
+name: TEMPLATE-ui-web main branch quality check post merge
+
+on:
+  push:
+    branches:
+      - main
+      - feature/*
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: TEMPLATE-ui-web
+
+jobs:
+  quality-check:
+    if: github.repository_owner == 'Stafraen-Heilsa'
+    runs-on: ubuntu-latest
+    steps:
+      # Disabling shallow cloning by specifying the fetch depth
+      - name: Check out the source code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js for the React UI build
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install front-end dependencies
+        run: npm ci
+
+      - name: Lint React UI
+        run: npm run lint
+
+      - name: Check React UI formatting
+        run: npm run format:check
+
+      - name: Unit test React UI
+        run: npm test
+
+      - name: Build and quality check solution
+        id: publish
+        uses: Stafraen-Heilsa/github-actions/.NET/actions/build-and-test@main
+        with:
+          sonar-organization: ${{ vars.SONAR_ORG }}
+          debug: true
+          version: "0.0.0"
+          test-project-path: "Tests/UnitTests/UnitTests.csproj"
+          repository-token: ${{ secrets.REPOSITORY_TOKEN }}
+          repository-user: ${{ secrets.REPOSITORY_USER }}
+          sonar-token: ${{ secrets.SONAR_TOKEN }}
+          sonar-project-key: "<sonar-project-key>"
+          sonar-exclusions: "**/wwwroot/**, Docs/**, Tests/**, DependencyInjection/DependencyInjection/**, node_modules/**, coverage/**, .github/**, .kube/**, .idea/**"
+          dotnet-version: '10.x'
+          sonar-disabled: true

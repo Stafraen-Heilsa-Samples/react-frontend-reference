@@ -15,6 +15,12 @@ export const en: Messages = {
   home: {
     title: 'Welcome',
     intro: 'Template project initialized. Replace this page with your application content.',
+    serviceStatus: 'Service status',
+    serviceName: 'Service',
+    environment: 'Environment',
+    serverTime: 'Server time',
+    loading: 'Loading…',
+    loadError: 'Could not load data from the service.',
   },
   errors: {
     unauthorized: 'Unauthorized',

@@ -1,7 +1,14 @@
+#
+# Maintenance Workflow
+# Performs regular maintenance on the docker images that have been created
+# deletes old ones, removes versions no longer in use.
+# https://github.com/actions/delete-package-versions
+
 name: Housekeeping - Clear old packages and containers from registry
 run-name: Housekeeping - Clear old packages and containers from registry
 
 on:
+  # When a new deployment is created in any environment, perform cleanup.
   deployment:
   workflow_dispatch:
 
@@ -9,7 +16,7 @@ permissions:
   packages: write
 
 jobs:
-  docker-cleanup-frontend:
+  docker-cleanup:
     if: github.repository_owner == 'Stafraen-Heilsa'
     runs-on: ubuntu-latest
     steps:

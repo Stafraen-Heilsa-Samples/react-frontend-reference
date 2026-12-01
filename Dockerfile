@@ -1,32 +1,29 @@
-ARG NODE_VERSION=24
-ARG IMAGE_REGISTRY=docker.io
-FROM ${IMAGE_REGISTRY}/node:${NODE_VERSION} AS builder
-
+# Packages the published output of Clients/TemplateWebClient: the ASP.NET service that provides
+# the API and serves the built React UI from wwwroot (Þróunarhandbók 6. útg., kafli 8.2.2.14).
+#
+# Nothing is built here. CI runs `dotnet publish`, whose MSBuild target has already run
+# `npm ci` and `npm run build` into wwwroot, and the Docker build context is that publish
+# folder (Viðaukar 6.5 and 19.2). There is no Node.js in this image.
+#
+# Build locally:
+#   dotnet publish Clients/TemplateWebClient/TemplateWebClient.csproj -c Release -o publish
+#   docker build -f Dockerfile -t template-ui-web:local publish
+#   docker run --rm -p 8080:8080 template-ui-web:local
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15 AS base
 WORKDIR /app
-
-COPY package*.json ./
-RUN npm ci
+EXPOSE 8080
 
 COPY . .
 
-ARG VITE_API_BASE_URL=https://localhost
-ENV NODE_ENV=production
-ENV CI=true
-ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+# Pull in Debian security fixes released after the base image was published
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 
-RUN npm run build
+# Grant the non-root user ownership of the app folder so that the deployment
+# can copy appsettings.override.json (from Vault) next to the application
+RUN chown $APP_UID:$APP_UID /app
 
-FROM ${IMAGE_REGISTRY}/nginx:alpine AS runner
+# Run as the limited, non-root user that the .NET images provide
+# https://github.com/dotnet/dotnet-docker/discussions/4995
+USER $APP_UID
 
-RUN rm /etc/nginx/conf.d/default.conf
-
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-COPY nginx.conf /etc/nginx/conf.d/
-
-HEALTHCHECK --interval=30s --timeout=3s \
-  CMD wget -q --spider http://localhost:80/health || exit 1
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["dotnet", "Directorate.Health.TemplateUI.Clients.TemplateWebClient.dll"]

@@ -1,0 +1,97 @@
+<Project>
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+
+        <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+
+        <!--
+            The version information, note that this is updated by an external process automatically on builds
+        -->
+        <Version>0.0.1</Version>
+        <FileVersion>0.0.1</FileVersion>
+
+        <!-- Contains the CI build information, this is automatically updated by an external process when built on CI server
+            in JSON format, this is done so this information can be accessed in code by the application:
+            example:
+                {"version": "2025.12.31", "runid":"304328", "commitsha":"c9a911a85e0b29c4f08bdf547e37376d800981c1"}
+        -->
+        <InformationalVersion>{"version": "2025.09.27", "runid":"304328", "commitsha":"c9a911a85e0b29c4f08bdf547e37376d800981c1"}</InformationalVersion>
+
+        <!-- Do not append the git commit to the InformationalVersion, this is ON by default in .NET 8+ and will mess with the JSON format -->
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+        <!-- Mark all projects as not tests, this is overwritten in UnitTest projects, this is to avoid issues with missing Nuget dll if
+            the framework attempts to load non  test projects in github actions-->
+        <IsTestProject>false</IsTestProject>
+    </PropertyGroup>
+
+    <!--
+         C# analyzers configuration
+         see: https://github.com/perlang-org/perlang/blob/master/Directory.Build.props
+     -->
+    <PropertyGroup>
+
+        <!-- This part specifies the ruleset file name, used for both stylecop and sonarlint.
+             MSBuildThisFileDirectory (not SolutionDir) so the rules also apply when a single project
+             is built, e.g. when dotnet run starts the web client project directly. -->
+        <CodeAnalysisRuleSet>$(MSBuildThisFileDirectory)global.ruleset</CodeAnalysisRuleSet>
+
+        <!-- Enforce .editorconfig code-style rules (e.g. IDE0130, namespace must match folder) at build time -->
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+        <!-- All assemblies must produce a comments file -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+        <!-- Disable failures for issues related to package security vulnerability,
+             this is necessary as we do not have control over downstream dependency in every package, i.e. Microsoft packages
+        -->
+        <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904;NU1510</WarningsNotAsErrors>
+    </PropertyGroup>
+
+    <!-- This part adds StyleCop and other analyzsers as a reference in all projects + makes the
+         top-level stylecop.json and SonarLint.xml file be used by all projects. -->
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.404">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="SonarAnalyzer.CSharp" Version="10.15.0.120848">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="StyleCop.CSharp.Async.Rules" Version="6.1.41">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json">
+            <Link>stylecop.json</Link>
+        </AdditionalFiles>
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml">
+            <Link>SonarLint.xml</Link>
+        </AdditionalFiles>
+    </ItemGroup>
+
+    <!--
+        WarningsAsErrors configuration
+
+        You can configure these to be more relaxed in Debug builds while developing, to avoid being a pain in the neck while editing code
+        (where you might want to be able to e.g. comment out code temporarily, sometimes breaking these rules). However,
+        since we build a full build using the Release configuration in CI for each pull request, none of these warnings
+        should be able to slip through into the 'main' branch. This aims to be a suitable compromise between conformity and convenience.
+      -->
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    </PropertyGroup>
+
+</Project>

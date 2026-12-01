@@ -4,6 +4,17 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+// The hosted React UI is served from wwwroot of the ASP.NET service that also
+// provides its API (Þróunarhandbók 6. útg., kafli 8.2.2.14). The MSBuild target in
+// Clients/TemplateWebClient/TemplateWebClient.csproj runs `npm run build`, which
+// writes here (kafli 8.2.2.10).
+const outDir = 'Clients/TemplateWebClient/wwwroot';
+
+// Source maps are written only when the MSBuild target asks for them (Debug builds).
+// Release builds, and therefore `dotnet publish` and the container, ship none
+// (kafli 8.2.2.10). The Vite dev server always serves source maps.
+const sourcemap = process.env.FRONTEND_SOURCEMAP === 'true';
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -12,6 +23,8 @@ export default defineConfig({
     },
   },
 
+  // Development only: `npm run dev` serves the UI with hot reload and forwards API
+  // calls to the ASP.NET service started with `dotnet run`. Node.js never runs in production.
   server: {
     proxy: {
       '/api': {
@@ -22,10 +35,10 @@ export default defineConfig({
     },
   },
 
-  // Source maps are produced by the dev server only; production builds ship none
-  // (Þróunarhandbók 6. útg., kafli 8.2.2.10).
   build: {
-    sourcemap: false,
+    outDir,
+    emptyOutDir: true,
+    sourcemap,
   },
 
   assetsInclude: ['**/*.svg', '**/*.csv'],
@@ -40,10 +53,6 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: [
-        // Justification: generated shadcn/ui components (lower-case file names) are
-        // thin wrappers over Radix UI primitives with no custom logic
-        // (Þróunarhandbók 6. útg., kafli 13.2.2; Viðaukar 11.1.1).
-        'src/components/Sameiginlegt/[a-z]*.{ts,tsx}',
         // Justification: type declarations only, no executable code.
         'src/**/*.d.ts',
       ],

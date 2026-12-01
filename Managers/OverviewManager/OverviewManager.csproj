@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <AssemblyName>Directorate.Health.TemplateUI.Managers.OverviewManager</AssemblyName>
+        <RootNamespace>Directorate.Health.TemplateUI.Managers.OverviewManager</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Digital.Health.Library.DependencyInjection.Abstractions" Version="2026.9.22.1828" />
+        <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Core\Contracts\Contracts.csproj" />
+    </ItemGroup>
+
+</Project>

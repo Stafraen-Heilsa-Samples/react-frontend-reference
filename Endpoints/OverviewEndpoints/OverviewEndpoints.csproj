@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <AssemblyName>Directorate.Health.TemplateUI.Endpoints.OverviewEndpoints</AssemblyName>
+        <RootNamespace>Directorate.Health.TemplateUI.Endpoints.OverviewEndpoints</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Directorate.Health.Library.FastEndpoints" Version="2026.6.25.1034" />
+        <!-- Lifts the Kiota/OpenAPI packages that FastEndpoints.ClientGen.Kiota brings in above known vulnerabilities -->
+        <PackageReference Include="Microsoft.OpenApi.Kiota.Builder" Version="1.38.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Core\Contracts\Contracts.csproj" />
+        <ProjectReference Include="..\..\Managers\OverviewManager\OverviewManager.csproj" />
+    </ItemGroup>
+
+</Project>

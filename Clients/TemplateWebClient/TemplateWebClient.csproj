@@ -1,0 +1,113 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <AssemblyName>Directorate.Health.TemplateUI.Clients.TemplateWebClient</AssemblyName>
+        <RootNamespace>Directorate.Health.TemplateUI.Clients.TemplateWebClient</RootNamespace>
+        <UserSecretsId>Directorate.Health.TemplateUiWeb</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Digital.Health.Library.DependencyInjection" Version="2026.9.22.1828" />
+        <PackageReference Include="Directorate.Health.Library.AspMiddleware" Version="2026.10.28.1150" />
+        <PackageReference Include="Directorate.Health.Library.FastEndpoints" Version="2026.6.25.1034" />
+        <PackageReference Include="Directorate.Health.Library.HealthChecks" Version="2026.9.22.1828" />
+        <PackageReference Include="Directorate.Health.Library.Prometheus" Version="2026.10.26.1236" />
+        <PackageReference Include="Directorate.Health.Library.Serilog" Version="2026.9.22.1830" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Core\Contracts\Contracts.csproj" />
+        <ProjectReference Include="..\..\DependencyInjection\DependencyInjection\DependencyInjection.csproj" />
+        <ProjectReference Include="..\..\Endpoints\OverviewEndpoints\OverviewEndpoints.csproj" />
+    </ItemGroup>
+
+    <!--
+        Hosted React UI (Þróunarhandbók 6. útg., kafli 8.2.2.10 and 8.2.2.14)
+
+        The React source (package.json, src/, Tests/, vite.config.ts) lives in the repository root,
+        see Viðaukar 16.1 and 16.4. `npm run build` type-checks it (tsc) and bundles it (Vite) into
+        wwwroot/ of this project, which is generated output and not in source control.
+
+        - BuildFrontend runs before Build, so `dotnet build`, `dotnet run` and the Run button in
+          Visual Studio or Rider build the UI as well. A TypeScript or Vite error fails the .NET build.
+        - Inputs/Outputs make the npm steps incremental: they only run when a front-end file changed.
+        - Node.js is needed on the developer machine and in CI, never at runtime.
+    -->
+    <PropertyGroup>
+        <FrontendRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..'))</FrontendRoot>
+        <FrontendOutDir>$(MSBuildThisFileDirectory)wwwroot\</FrontendOutDir>
+        <!-- Source maps in Debug builds only; Release builds and the published output ship none (kafli 8.2.2.10) -->
+        <FrontendSourceMap Condition="'$(Configuration)' == 'Debug'">true</FrontendSourceMap>
+        <FrontendSourceMap Condition="'$(Configuration)' != 'Debug'">false</FrontendSourceMap>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!--
+            wwwroot is produced by BuildFrontend and added to the publish output by PublishFrontend below.
+            Default Content items are off so the Web SDK does not pick up a stale wwwroot at evaluation
+            time as static web assets; the only other content file is listed explicitly.
+        -->
+        <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <FrontendInputs Include="$(FrontendRoot)src\**\*" />
+        <FrontendInputs Include="$(FrontendRoot)Tests\**\*.ts;$(FrontendRoot)Tests\**\*.tsx" />
+        <FrontendInputs Include="$(FrontendRoot)index.html;$(FrontendRoot)package.json;$(FrontendRoot)package-lock.json" />
+        <FrontendInputs Include="$(FrontendRoot)vite.config.ts;$(FrontendRoot)tsconfig.json;$(FrontendRoot)postcss.config.mjs" />
+    </ItemGroup>
+
+    <Target Name="CheckNodeJs">
+        <Exec Command="node --version" ContinueOnError="true" StandardOutputImportance="low">
+            <Output TaskParameter="ExitCode" PropertyName="NodeJsExitCode" />
+        </Exec>
+        <Error Condition="'$(NodeJsExitCode)' != '0'"
+               Text="Node.js 22.12 or newer is required to build the React UI (it is not needed at runtime). Install it from https://nodejs.org and build again." />
+    </Target>
+
+    <!-- npm ci only when package-lock.json changed since the last install -->
+    <Target Name="NpmInstall"
+            DependsOnTargets="CheckNodeJs"
+            Inputs="$(FrontendRoot)package-lock.json"
+            Outputs="$(FrontendRoot)node_modules\.package-lock.json">
+        <Message Importance="high" Text="Installing front-end packages (npm ci)" />
+        <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(FrontendRoot)" />
+    </Target>
+
+    <!-- Type-check and bundle the React UI into wwwroot; the stamp is per configuration so Debug and Release do not share output -->
+    <Target Name="BuildFrontend"
+            BeforeTargets="Build"
+            DependsOnTargets="NpmInstall"
+            Inputs="@(FrontendInputs)"
+            Outputs="$(FrontendOutDir)index.html;$(IntermediateOutputPath)frontend.build.stamp">
+        <Message Importance="high" Text="Building the React UI (npm run build) into $(FrontendOutDir)" />
+        <Exec Command="npm run build" WorkingDirectory="$(FrontendRoot)" EnvironmentVariables="FRONTEND_SOURCEMAP=$(FrontendSourceMap)" />
+        <Touch Files="$(IntermediateOutputPath)frontend.build.stamp" AlwaysCreate="true" />
+    </Target>
+
+    <!--
+        MSBuild collects items before any target runs, so files that BuildFrontend writes in the same
+        build are not in Content. Add them to the publish output explicitly (kafli 8.2.2.10).
+        Source maps are never published.
+    -->
+    <Target Name="PublishFrontend" AfterTargets="ComputeResolvedFilesToPublishList">
+        <ItemGroup>
+            <_FrontendFiles Include="$(FrontendOutDir)**\*" Exclude="$(FrontendOutDir)**\*.map" />
+            <ResolvedFileToPublish Include="@(_FrontendFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+                <RelativePath>wwwroot\%(_FrontendFiles.RecursiveDir)%(_FrontendFiles.Filename)%(_FrontendFiles.Extension)</RelativePath>
+                <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+                <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+            </ResolvedFileToPublish>
+        </ItemGroup>
+    </Target>
+
+    <Target Name="CleanFrontend" AfterTargets="Clean">
+        <RemoveDir Directories="$(FrontendOutDir)" />
+        <Delete Files="$(IntermediateOutputPath)frontend.build.stamp" />
+    </Target>
+
+</Project>

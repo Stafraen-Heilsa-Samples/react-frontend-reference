@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        xUnit tests for the .NET projects. The Vitest tests for the React UI share this folder
+        (Tests/UnitTests/<src folder>/*.test.ts(x), Viðaukar 16.4 and 16.6); MSBuild ignores them.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AssemblyName>Directorate.Health.TemplateUI.Tests.UnitTests</AssemblyName>
+        <RootNamespace>Directorate.Health.TemplateUI.Tests.UnitTests</RootNamespace>
+        <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+        <GenerateRuntimeConfigDevFile>true</GenerateRuntimeConfigDevFile>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="10.1.1">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="coverlet.msbuild" Version="10.1.1">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Directorate.Health.Library.FastEndpoints" Version="2026.6.25.1034" />
+        <PackageReference Include="Directorate.Health.Library.UnitTestFramework" Version="2026.9.22.1830" />
+        <PackageReference Include="FluentAssertions" Version="[7.2.0]" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" IncludeAssets="all" />
+        <PackageReference Include="Moq" Version="4.21.0" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Endpoints\OverviewEndpoints\OverviewEndpoints.csproj" />
+        <ProjectReference Include="..\..\Managers\OverviewManager\OverviewManager.csproj" />
+    </ItemGroup>
+
+</Project>

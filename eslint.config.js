@@ -23,7 +23,8 @@ function asErrors(rules = {}) {
 }
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'node_modules']),
+  // Generated output and .NET build folders are not linted.
+  globalIgnores(['coverage', 'node_modules', '**/bin', '**/obj', 'Clients/*/wwwroot']),
 
   {
     files: ['**/*.{ts,tsx}'],

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https://github.com/SonarSource/sonar-dotnet?tab=readme-ov-file -->
+<AnalysisInput xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <Settings>
+        <Setting>
+            <Key>sonar.cs.analyzeGeneratedCode</Key>
+            <Value>false</Value>
+        </Setting>
+    </Settings>
+</AnalysisInput>

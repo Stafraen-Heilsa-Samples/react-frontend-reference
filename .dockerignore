@@ -1,14 +1,23 @@
-node_modules
-.git
+# The Docker build context is the `dotnet publish` output (see Dockerfile), not the repository.
+# This list keeps an accidental build from the repository root small and free of secrets.
+**/.dockerignore
+**/.env
+**/.git
+**/.gitignore
+**/.vs
+**/.vscode
+**/.idea
+**/*.*proj.user
+**/bin
+**/obj
+**/node_modules
+**/coverage
+**/Dockerfile*
+**/docker-compose*
+**/appsettings.override.json
 .github
 .kube
 .agent
-.agents
-docs
-guidelines
-tests
-*.md
-.gitignore
-.dockerignore
+Docs
 Tests
-coverage
+*.md

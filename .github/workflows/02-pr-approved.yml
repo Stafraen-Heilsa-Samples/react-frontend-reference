@@ -2,9 +2,14 @@ name: TEMPLATE-ui-web update docker images
 run-name: ${{ github.event.pull_request.head.ref }} | 2/2 (review approved, packaging and deploying)
 
 on:
+  # Triggered when there is a new review submitted, later we check if the review has been approved
+  # See https://github.com/orgs/community/discussions/25372
   pull_request_review:
     types: [ submitted ]
   workflow_dispatch:
+
+env:
+  IMAGE_NAME: TEMPLATE-ui-web
 
 jobs:
   ###########################################################
@@ -29,67 +34,58 @@ jobs:
     if: github.event.review.state == 'approved' && (needs.verify.outputs.prefix == 'release' || needs.verify.outputs.prefix == 'qa' || needs.verify.outputs.prefix == 'test')
     runs-on: ubuntu-latest
     needs:
-      - verify
+      - verify          # Verify must be present to access variables from that stage
     steps:
       - name: Create the tag
         uses: Stafraen-Heilsa/github-actions/general/create-git-tag@main
         id: tag_create
         with:
           tag-name: ${{needs.verify.outputs.prefix}}-${{needs.verify.outputs.version}}
-          checkout-ref: ${{ github.event.pull_request.head.ref }}
+          checkout-ref: ${{ github.event.pull_request.head.ref }} # Ensure we get the correct code checked out (we don't want main)
 
   ###########################################################
-  docker-repo-TEMPLATE-ui-web:
+  # Packages the publish output from workflow 1 (API + React UI in wwwroot). Nothing is built here
+  # (Viðaukar 6.5): the image only wraps the already built and tested service.
+  docker-repo:
     if: github.event.review.state == 'approved' && (needs.verify.outputs.prefix == 'release' || needs.verify.outputs.prefix == 'qa' || needs.verify.outputs.prefix == 'test')
     runs-on: ubuntu-latest
     needs:
-      - verify
+      - verify          # Verify must be present to access variables from that stage
       - tag-branch
-    permissions: write-all
-
+    permissions: write-all # Necessary to be able to download artifacts from other runs
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+      - name: VERSION
+        run: |
+          echo Version '${{needs.verify.outputs.version}}'
+          echo Prefix '${{needs.verify.outputs.prefix}}'
+          echo SHA '${{needs.verify.outputs.sha}}'
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Download Docker artifact from build workflow
+      - name: Download artifact from service build job
         uses: dawidd6/action-download-artifact@v24
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: 01-pr-submitted.yml
-          name: TEMPLATE-ui-web-docker
-          path: .
+          workflow: '01-pr-submitted.yml'
+          name: .publishservice__${{ needs.verify.outputs.sha }}
           search_artifacts: true
 
-      - name: Load the Docker image
-        run: docker load -i TEMPLATE-ui-web-${{ needs.verify.outputs.version }}.tar
+      - name: What is the complete directory tree?
+        run: find . | sed -e "s/[^-][^\/]*\//  |/g" -e "s/|\([^ ]\)/└─ \1/"
 
-      - name: Tag Docker image
-        run: |
-          docker tag TEMPLATE-ui-web:${{ needs.verify.outputs.version }} ${{ vars.CONTAINER_REGISTRY }}/TEMPLATE-ui-web:${{ needs.verify.outputs.version }}
-          docker tag TEMPLATE-ui-web:${{ needs.verify.outputs.sha }} ${{ vars.CONTAINER_REGISTRY }}/TEMPLATE-ui-web:${{ needs.verify.outputs.sha }}
-
-      - name: Push Docker Image
-        run: docker push ${{ vars.CONTAINER_REGISTRY }}/TEMPLATE-ui-web:${{ needs.verify.outputs.version }}
+      - name: Build docker image and upload to container repositories
+        uses: Stafraen-Heilsa/github-actions/docker/container-repo@main
+        with:
+          version: ${{needs.verify.outputs.version}}
+          service-name: $IMAGE_NAME
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          latest-tag-name: "${{ (startsWith(github.head_ref, 'release/') || startsWith(github.event.pull_request.head.ref, 'release/')) && 'latest' || (startsWith(github.head_ref, 'qa/') || startsWith(github.event.pull_request.head.ref, 'qa/')) && 'latest-qa' || 'latest-dev'}}" # Assign the correct tag name
 
   ###########################################################
   update-argos-cd-files:
     runs-on: ubuntu-latest
     needs:
-      - verify
-      - docker-repo-TEMPLATE-ui-web
-    permissions: write-all
+      - verify          # Verify must be present to access variables from that stage
+      - docker-repo
+    permissions: write-all # Necessary to be able to download artifacts from other runs
     steps:
       - name: Download kube config files from service build job
         uses: dawidd6/action-download-artifact@v24
@@ -121,7 +117,7 @@ jobs:
         with:
           k8s-repo-token: ${{ steps.app_token.outputs.token }}
           service-name: 'TEMPLATE-ui-web'
-          kube-folder: '.kube'
+          kube-folder: '.kube/'
           build-type: ${{ needs.verify.outputs.prefix }}
 
   ###########################################################

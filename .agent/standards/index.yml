@@ -1,0 +1,15 @@
+architecture:
+  react-architecture:
+    description: One ASP.NET service hosts the API and the React UI; src/ layout (pages, components, hooks, api, types, locales), ESLint layering, API client pattern, state rules
+
+code-quality:
+  code-style:
+    description: Naming, component structure, TypeScript strict settings, ESLint/Prettier, Tailwind usage, import order, accessibility basics
+
+testing:
+  test-rules:
+    description: Vitest + React Testing Library + axe-core and xUnit in Tests/UnitTests, Function_Case_ExpectedResult naming, >=80% new-code and >=65% total coverage (Þróunarhandbók 6. útg., kafli 13.2.1)
+
+deployment:
+  hosting:
+    description: React UI built by an MSBuild target into wwwroot of Clients/TemplateWebClient, UseStaticFiles + MapFallbackToFile, no Node.js at runtime, Docker packages dotnet publish output only, one .kube chart

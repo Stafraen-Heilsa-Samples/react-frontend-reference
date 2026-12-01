@@ -1,1 +1,1 @@
-This project includes components from [shadcn/ui](https://ui.shadcn.com/) used under [MIT license](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md).
+The design tokens in `src/styles/theme.css` are adapted from [shadcn/ui](https://ui.shadcn.com/), used under the [MIT license](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md). No shadcn/ui components remain in this project.

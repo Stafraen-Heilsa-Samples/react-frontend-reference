@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <AssemblyName>Directorate.Health.TemplateUI.Core.Contracts</AssemblyName>
+        <RootNamespace>Directorate.Health.TemplateUI.Core.Contracts</RootNamespace>
+    </PropertyGroup>
+
+</Project>

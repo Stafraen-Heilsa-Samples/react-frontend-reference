@@ -18,6 +18,12 @@ export const is = {
   home: {
     title: 'Velkomin',
     intro: 'Sniðmát sett upp. Skiptu þessari síðu út fyrir efni lausnarinnar.',
+    serviceStatus: 'Staða þjónustu',
+    serviceName: 'Þjónusta',
+    environment: 'Umhverfi',
+    serverTime: 'Tími á netþjóni',
+    loading: 'Sæki gögn…',
+    loadError: 'Ekki tókst að sækja gögn frá þjónustunni.',
   },
   errors: {
     unauthorized: 'Óheimill aðgangur',
