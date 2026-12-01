@@ -1,37 +1,33 @@
 {
+  // Hosted React UI settings, Þróunarhandbók 6. útg., Viðaukar 15.5.2 and 15.5.3.
+  // `strict` covers alwaysStrict, noImplicitAny, strictNullChecks, strictFunctionTypes
+  // and useUnknownInCatchVariables; they must not be listed or disabled separately.
+  // Vite bundles and emits, so tsc only type-checks (noEmit: true, no sourceMap/outDir).
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "ES2022",
     "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "skipLibCheck": true,
-
-    /* Bundler mode */
     "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
 
-    /* Linting / Strict */
     "strict": true,
-    "alwaysStrict": true,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "strictFunctionTypes": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedSideEffectImports": true,
     "noUncheckedIndexedAccess": true,
-    "useUnknownInCatchVariables": true,
-    "sourceMap": true,
 
-    /* Paths */
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "Tests", "vite.config.ts"]
 }

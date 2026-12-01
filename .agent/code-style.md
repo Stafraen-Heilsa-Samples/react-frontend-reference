@@ -11,11 +11,11 @@
 |------|-----------|---------|
 | **Components** | PascalCase `.tsx` | `PatientCard.tsx` |
 | **Hooks** | camelCase with `use` prefix `.ts` | `usePatients.ts` |
-| **API modules** | kebab-case with `.api.ts` suffix | `patients.api.ts` |
+| **API modules** | `src/api/`, named after the backend feature area | `Patients.ts` |
 | **Utility files** | camelCase `.ts` | `formatKennitala.ts` |
-| **Type files** | camelCase `.types.ts` or co-located | `patients.types.ts` |
-| **Test files** | Same name with `.test.tsx` / `.test.ts` | `PatientCard.test.tsx` |
-| **Folders** | kebab-case | `patient-details/` |
+| **Type files** | `src/types/`, one file per feature area | `patients.ts` |
+| **Test files** | Same name with `.test.tsx` / `.test.ts`, under `Tests/UnitTests/` mirroring `src/` | `Tests/UnitTests/components/Patients/PatientCard.test.tsx` |
+| **Feature-area folders** | Same name as the backend feature area (`Endpoints/` or `Controllers/`); shared components in `components/Sameiginlegt/` (Viðaukar 16.4) | `components/Patients/` |
 
 ---
 
@@ -73,12 +73,18 @@ export function PatientCard({ name, kennitala, status }: PatientCardProps) {
 
 ### Strict Mode
 
-`strict: true` in `tsconfig.json` — no exceptions. This enables:
+`tsconfig.json` follows Þróunarhandbók 6. útg., Viðaukar 15.5.2 and 15.5.3 (hosted React UI). No exceptions without a buyer-approved ADR.
 
-- `noImplicitAny`
-- `strictNullChecks`
-- `strictFunctionTypes`
-- `noUncheckedIndexedAccess` (also enable this)
+- Set to `true`: `strict`, `noImplicitReturns`, `noUnusedLocals`, `noUnusedParameters`, `exactOptionalPropertyTypes`, `noUncheckedSideEffectImports`. This sample also enables `noUncheckedIndexedAccess`.
+- `strict` already covers `alwaysStrict`, `noImplicitAny`, `strictNullChecks`, `strictFunctionTypes` and `useUnknownInCatchVariables`. Do not list them separately and never switch one off.
+- Hosted React UI values: `jsx: react-jsx`, `module: ESNext`, `moduleResolution: bundler`, `isolatedModules: true`, `target` ES2020 or newer, `noEmit: true`. Vite emits the output, so `outDir` and `sourceMap` are not set in tsconfig.
+- With `exactOptionalPropertyTypes`, write optional properties that may receive `undefined` as `prop?: T | undefined`.
+
+### Linting
+
+- `npm run lint` runs ESLint with `--max-warnings 0`: warnings are errors (Viðaukar 15.4).
+- All React, hooks and jsx-a11y rules are errors (Viðaukar 15.3.2). Do not add `eslint-disable` comments without a documented, approved exception.
+- Formatting is Prettier's job (`npm run format:check`). Do not add layout rules to ESLint.
 
 ### Types vs Interfaces
 
@@ -111,8 +117,9 @@ type QueryState<T> =
 ```tsx
 // hooks/usePatients.ts
 import { useState, useEffect } from 'react';
-import { patientsApi } from '../api/endpoints/patients.api';
-import type { Patient } from '../api/endpoints/patients.types';
+import { patientsApi } from '@/api/Patients';
+import type { QueryState } from '@/types/api';
+import type { Patient } from '@/types/patients';
 
 export function usePatients() {
   const [state, setState] = useState<QueryState<Patient[]>>({ status: 'idle' });
@@ -177,12 +184,12 @@ import { useNavigate } from 'react-router';
 import { Calendar } from 'lucide-react';
 
 // 3. Internal: components, hooks, API
-import { Button } from '@/app/components/ui/button';
-import { usePatients } from '@/app/hooks/usePatients';
-import { patientsApi } from '@/api/endpoints/patients.api';
+import { Button } from '@/components/Sameiginlegt/button';
+import { usePatients } from '@/hooks/usePatients';
+import { patientsApi } from '@/api/Patients';
 
 // 4. Types (type-only imports)
-import type { Patient } from '@/api/endpoints/patients.types';
+import type { Patient } from '@/types/patients';
 
 // 5. Styles (if any)
 import './PatientCard.css';

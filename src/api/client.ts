@@ -1,4 +1,4 @@
-import type { ApiError } from './types';
+import { ApiRequestError } from '@/types/api';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
@@ -11,14 +11,14 @@ function getString(obj: Record<string, unknown>, key: string): string | undefine
   return typeof v === 'string' ? v : undefined;
 }
 
-function parseErrorBody(errorBody: unknown, status: number): ApiError {
+function parseErrorBody(errorBody: unknown, status: number): ApiRequestError {
   const parsed = isRecord(errorBody) ? errorBody : {};
-  return {
+  return new ApiRequestError({
     status,
-    title: getString(parsed, 'title') ?? `Error ${status}`,
+    title: getString(parsed, 'title') ?? `Error ${String(status)}`,
     detail: getString(parsed, 'detail'),
     traceId: getString(parsed, 'traceId'),
-  };
+  });
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -38,15 +38,15 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-function createApiError(status: number, title: string, detail?: string): ApiError {
-  return { status, title, detail };
+function createApiError(status: number, title: string, detail?: string): ApiRequestError {
+  return new ApiRequestError({ status, title, detail });
 }
 
 function buildUrl(path: string, params?: Record<string, string>): string {
   const url = new URL(`${BASE_URL}${path}`, window.location.origin);
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
+      if (value !== '') {
         url.searchParams.append(key, value);
       }
     });
@@ -57,13 +57,13 @@ function buildUrl(path: string, params?: Record<string, string>): string {
 function getJsonHeaders(): HeadersInit {
   return {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
+    Accept: 'application/json',
   };
 }
 
 function getAcceptHeaders(): HeadersInit {
   return {
-    'Accept': 'application/json',
+    Accept: 'application/json',
   };
 }
 
@@ -82,7 +82,7 @@ export const client = {
       method: 'POST',
       headers: getJsonHeaders(),
       credentials: 'include',
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : null,
     });
     return handleResponse<T>(response);
   },
@@ -92,7 +92,7 @@ export const client = {
       method: 'PUT',
       headers: getJsonHeaders(),
       credentials: 'include',
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : null,
     });
     return handleResponse<T>(response);
   },
@@ -103,7 +103,7 @@ export const client = {
       headers: getAcceptHeaders(),
       credentials: 'include',
     });
-    await handleResponse<void>(response);
+    await handleResponse<undefined>(response);
   },
 
   getBlob: async (url: string, params?: Record<string, string>): Promise<Blob> => {

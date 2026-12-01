@@ -1,6 +1,6 @@
 # Test Rules — React Thin Client
 
-> **Source:** Technology Policy for Digital Solutions, 1st edition, April 2026
+> **Sources:** Technology Policy for Digital Solutions, 1st edition, April 2026; Þróunarhandbók 6. útg. (January 2027)
 > **Core principle:** Automated tests are part of every delivery. Home-built test frameworks are prohibited.
 
 ---
@@ -15,15 +15,25 @@
 | Automated tests in CI | Part of every quality gate | **MUST** |
 | Quality gate halts on failure | Release is blocked | **MUST** |
 
+Source: Þróunarhandbók 6. útg., kafli 13.2.1 and 13.2.2; Viðaukar 15.6. The buyer's SonarCloud quality gate enforces the thresholds and rejects a PR that misses them. In this repository `npm test` also fails locally when total coverage drops below 65% (`vite.config.ts`).
+
+Generated shadcn/ui primitives in `src/components/Sameiginlegt/` (lower-case file names) are excluded from coverage. The justification "thin wrapper over external library with no custom logic" is recorded in `vite.config.ts` (Viðaukar 11.1.1). Never exclude code just to reach a threshold.
+
+### Location and naming
+
+- Unit tests live in `Tests/UnitTests/`, mirroring `src/` (Viðaukar 10.1 and 16.6). For example, `src/api/client.ts` is tested in `Tests/UnitTests/api/client.test.ts`.
+- Test names follow `Function_Case_ExpectedResult`, e.g. `Get_Unauthorized_ThrowsUnauthorizedError` (Viðaukar 11.0.1).
+- `Tests/UnitTests/renderApp.tsx` renders the real route table in a memory router, wrapped in `LocaleProvider`.
+
 ---
 
 ## 2. Test Frameworks
 
 | Type | Permitted tools | Notes |
 |------|-----------------|-------|
-| Unit tests | Vitest, Jest, or equivalent | Recognized frameworks only |
+| Unit tests | Vitest or Jest (this repo: Vitest) | Recognized frameworks only (kafli 8.2.2.8) |
 | Component tests | React Testing Library | Test behavior, not implementation |
-| Accessibility tests | axe-core, jest-axe | Automated in CI |
+| Accessibility tests | axe-core (run inside Vitest), eslint-plugin-jsx-a11y | Automated in CI (kafli 13.2.5, 14.3) |
 | End-to-end (E2E) | Playwright, Cypress | For integration and acceptance tests |
 | Home-built frameworks | **PROHIBITED** | Banned per technology policy |
 

@@ -1,6 +1,6 @@
 # Architecture — React Thin Client
 
-> **Source:** Technology Policy for Digital Solutions, 1st edition, April 2026
+> **Sources:** Technology Policy for Digital Solutions, 1st edition, April 2026; Þróunarhandbók 6. útg. (January 2027)
 > **Core principle:** The frontend is a thin presentation layer. All logic, security, and state of truth live in the backend.
 
 ---
@@ -52,31 +52,36 @@
 
 The frontend is a thin client — it fetches data, renders it, and sends user actions to the backend. It makes no decisions on its own.
 
+Folder layout follows Þróunarhandbók 6. útg., kafli 9.5.5 and Viðaukar 16.4 (hosted React UI). Keep it flat, with no more than three levels. Name sub-folders of `pages/`, `components/` and `api/` after the backend feature areas in `Endpoints/` or `Controllers/`. Components shared across feature areas go in `components/Sameiginlegt/`.
+
 ```
 src/
-├── api/                        # All backend communication
-│   ├── client.ts               # Base client — shared concerns only
-│   │                           #   (base URL, auth headers, error handling,
-│   │                           #    response parsing, retry logic)
-│   ├── types.ts                # Shared API types (ApiError, PaginatedResponse, etc.)
-│   └── endpoints/              # Domain-specific API modules
-│       ├── example.api.ts      # Example domain endpoints
-│       └── auth.api.ts         # Auth endpoints (login, logout, refresh)
-│
-├── app/
-│   ├── App.tsx                 # Application root
-│   ├── routes.tsx              # Route definitions
-│   ├── components/             # Reusable UI components
-│   │   ├── ui/                 # Primitives (Button, Input, Modal, Table…)
-│   │   └── Layout.tsx          # App shell (sidebar nav + content area)
-│   ├── contexts/               # React contexts (auth, theme, etc.)
-│   ├── hooks/                  # Custom React hooks (data fetching, local state)
-│   ├── pages/                  # Pages / views — one page per route
-│   └── utils/                  # Helper functions (formatting, sanitization)
-│
-├── styles/                     # CSS: tailwind, theme, fonts
-└── main.tsx                    # Entry point
+├── main.tsx                    # Entry point
+├── App.tsx                     # LocaleProvider + RouterProvider
+├── pages/                      # Screens and routing (= Endpoints/ layer)
+│   ├── routes.tsx              # Route table (RouteObject[])
+│   └── Home.tsx
+├── components/                 # React components that do not know where data comes from
+│   └── Sameiginlegt/           # Shared: Layout, LocaleProvider, shadcn/ui primitives
+├── hooks/                      # Custom hooks (useLocale, useIsMobile, use<Domain>)
+├── api/                        # Backend communication (= Repositories/ApiAccess layer)
+│   ├── client.ts               # Base client: base URL, headers, error handling
+│   └── <FeatureArea>.ts        # One file per backend feature area
+├── types/                      # Types, generated from OpenAPI where possible (= Core/)
+│   └── api.ts                  # ApiError, ApiRequestError, PaginatedResponse, QueryState
+├── locales/                    # is.ts (default), en.ts, messages.ts (kafli 10.3)
+└── styles/                     # CSS: tailwind, theme, fonts
+Tests/
+└── UnitTests/                  # Vitest + React Testing Library, mirrors src/
 ```
+
+Prohibited folders and concepts: `Store/`, `Redux/` or similar state layers; Node.js `Server/`, `API/` or `middleware/` layers; `pages/api/` (Viðaukar 16.4).
+
+ESLint (`import/no-restricted-paths` in `eslint.config.js`) enforces the import direction. `pages/` may import `components/`, `hooks/` and `api/`, never the reverse. `types/` and `locales/` import nothing internal.
+
+### Hosting
+
+Edition 6 (kafli 8.2.2.14) allows one deployment route: the built static files are served from `wwwroot` of the ASP.NET service that hosts the API. The front-end build is part of the .NET build (kafli 8.2.2.10). This sample still has a separate nginx container. See "Hosting" in `README.md`.
 
 ### API Layer Design
 
@@ -103,9 +108,9 @@ The API layer follows a **base client + domain modules** pattern:
 Each domain module imports the base client and exposes typed functions for its endpoints:
 
 ```typescript
-// api/endpoints/example.api.ts
-import { client } from '../client';
-import type { Example, CreateExampleRequest } from './example.types';
+// api/Examples.ts (one file per backend feature area)
+import { client } from './client';
+import type { Example, CreateExampleRequest } from '@/types/examples';
 
 export const exampleApi = {
   list:   (params?: ListParams) => client.get<Example[]>('/api/v1/examples', { params }),
@@ -126,8 +131,9 @@ export const exampleApi = {
 ```typescript
 // hooks/useExamples.ts
 import { useState, useEffect } from 'react';
-import { exampleApi } from '../api/endpoints/example.api';
-import type { Example } from '../api/endpoints/example.types';
+import { exampleApi } from '@/api/Examples';
+import type { QueryState } from '@/types/api';
+import type { Example } from '@/types/examples';
 
 export function useExamples() {
   const [state, setState] = useState<QueryState<Example[]>>({ status: 'idle' });

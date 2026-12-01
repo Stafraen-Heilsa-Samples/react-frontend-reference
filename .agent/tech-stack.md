@@ -1,6 +1,6 @@
 # Tech Stack — React Thin Client
 
-> **Source:** Technology Policy for Digital Solutions, 1st edition, April 2026
+> **Sources:** Technology Policy for Digital Solutions, 1st edition, April 2026; Þróunarhandbók 6. útg. (January 2027)
 > **Premise:** Frontend code is built exclusively with AI development tools and must be simple enough for full reconstruction in very short time.
 
 ---
@@ -17,7 +17,8 @@
 
 ### Runtime
 
-- **No Node.js in production.** The React frontend is a statically built bundle served from a container/CDN.
+- **No Node.js in production.** The React frontend is a statically built bundle served from `wwwroot` of the ASP.NET service that hosts the API. That is the only permitted deployment route (Þróunarhandbók 6. útg., kafli 8.2.2.14). This sample's separate nginx container does not meet it yet; see "Hosting" in `README.md`.
+- **No runtime CDNs.** All libraries are bundled and served from the same origin as the solution (kafli 8.2.2.9).
 - **Built in CI/CD** — the frontend is a compiled artifact, not a running Node process.
 
 ---
@@ -48,7 +49,7 @@
 - **DO** add `aria-*` attributes where semantic HTML is insufficient
 - **DO** ensure keyboard accessibility on all interactive elements
 - **DO** test with a screen reader (e.g. NVDA, VoiceOver) before every release
-- **DO** run automated accessibility tests in CI (e.g. axe-core, jest-axe)
+- **DO** run automated accessibility tests in CI: axe-core in the Vitest suite and `eslint-plugin-jsx-a11y` as errors (Viðaukar 15.3.2; kafli 14.3)
 - **DO** meet WCAG AA contrast ratio requirements
 
 ### Security
@@ -78,6 +79,11 @@
 | **Node.js in production** | No Node.js runtime in the production environment |
 | **NestJS, Express, Fastify** | Backend work is exclusively in .NET/C# |
 | **JavaScript (not TypeScript)** | TypeScript strict mode only |
+| **Redux, Zustand, MobX, Recoil** | External state libraries prohibited (kafli 8.2.2.9) |
+| **Material UI, Ant Design, Chakra UI** | Extensive third-party UI libraries prohibited (kafli 8.2.2.9) |
+| **TanStack Query, Apollo, SWR** | Prohibited unless justified and approved; TanStack Query only as a response cache recorded in an ADR (kafli 8.2.2.5, 8.2.2.9) |
+| **Runtime CDNs** | All libraries served from the same origin (kafli 8.2.2.9) |
+| **Hosting outside the ASP.NET service** (separate nginx/Node container) | Needs a formal exemption (kafli 8.2, 8.2.2.14) |
 
 ### Strictly prohibited — architecture & patterns
 
@@ -118,11 +124,26 @@
 | TypeScript | Language (strict mode) |
 | Vite | Build tool and dev server |
 | Tailwind CSS v4 | Utility-first CSS framework |
-| React Router v7 | Client-side routing |
+| React Router v7 | Client-side routing, browser-only mode; allowed in a hosted React UI only with an ADR (kafli 8.2.2.4) |
 | Radix UI (shadcn/ui) | Accessible UI primitives |
 | Lucide React | Icon library |
-| Recharts | Charts and data visualization |
 | React Hook Form | Form state management |
 | date-fns | Date utilities |
 | clsx + tailwind-merge | CSS class composition |
 | class-variance-authority | Component variants |
+| Own typed dictionary (`src/locales/`) | Localization, Icelandic + English (kafli 10.3). No i18n library. |
+
+### Development and CI only (never in production)
+
+| Tool | Purpose |
+|------|---------|
+| ESLint 9 (flat config) + `@eslint/js`, `typescript-eslint` (strict-type-checked, stylistic-type-checked) | Base ruleset (Viðaukar 15.3.1) |
+| `eslint-plugin-import` (`no-restricted-paths`) + `eslint-import-resolver-typescript` | Layering rules (kafli 9.5.5) |
+| `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y` | React rules, all as errors (Viðaukar 15.3.2) |
+| Prettier | Formatting, checked separately; no layout rules in ESLint (Viðaukar 15.3.1) |
+| Vitest + React Testing Library + jsdom | Unit and component tests (kafli 8.2.2.8) |
+| axe-core | Automated accessibility checks inside the tests (kafli 14.3) |
+
+ESLint 9 is used because `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` do not yet support ESLint 10. Move to ESLint 10 when they do (Viðaukar 15.3.1 asks for a supported major version).
+
+Every non-default dependency must be justified and documented (kafli 8.2.2.11). Remove unused shadcn/ui primitives and their packages from delivered projects.

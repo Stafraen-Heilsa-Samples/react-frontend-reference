@@ -39,11 +39,22 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
+
+      # Lint (warnings are errors), formatting, type check and unit tests with
+      # coverage, Þróunarhandbók 6. útg., kafli 6.3, 8.2.2.8 and Viðaukar 15.3-15.4.
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Unit tests
+        run: npm test
 
       - name: Run build
         run: npm run build
