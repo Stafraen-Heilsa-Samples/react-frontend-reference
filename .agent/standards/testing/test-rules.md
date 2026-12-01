@@ -92,11 +92,18 @@ Test the frontend's communication with the backend API.
 - Test all endpoints used by the frontend — both success and error responses
 - Test authentication flows: login, logout, expired token, 401/403
 - Test that the frontend handles unexpected API responses (500, timeout, malformed JSON)
+- In this repository, `fetch` is stubbed per URL (`Tests/UnitTests/stubOverviewApi.ts`); 401 recovery is covered in `api/authRecovery.test.ts` and `api/client.test.ts`, the notice and session display in `components/Sameiginlegt/Layout.test.tsx`
+
+### 3.5 Endpoint Authorization Tests (.NET)
+
+- `Tests/UnitTests/Endpoints/TemplateWebClientFactory.cs` runs the real `Program.cs` pipeline with `TestAuthenticationHandler` in place of Ísland.is (headers `X-Test-Anonymous` and `X-Test-Claims`).
+- Every protected endpoint has three tests: 401 unauthenticated (empty body, no redirect), 403 without its `<Scope>-<Operation>` claim, 200 with it.
+- `Architecture/DevelopmentAuthenticationAbsenceTests.cs` compiles the client in Release and must stay green.
 
 ---
 
 ## 4. Test Data Rules
 
 - **No real patient data** in tests — use synthetic test data only
-- **No real kennitala** — use clearly fake identifiers
+- **No real kennitala** — use clearly fake identifiers or the Þjóðskrá test persons `0101302989` and `0101303019`
 - **No production URLs or secrets** in test fixtures

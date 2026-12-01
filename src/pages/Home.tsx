@@ -17,7 +17,10 @@ export function Home() {
 
         {overview.status === 'loading' && <p role="status">{t.home.loading}</p>}
 
-        {overview.status === 'error' && <p role="alert">{t.home.loadError}</p>}
+        {/* 403: signed in, but without Overview-Read. The server decided; the page only says so. */}
+        {overview.status === 'error' && (
+          <p role="alert">{overview.httpStatus === 403 ? t.home.forbidden : t.home.loadError}</p>
+        )}
 
         {overview.status === 'success' && (
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">

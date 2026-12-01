@@ -1,0 +1,85 @@
+@*
+    The layout of the three pages the React UI cannot serve: /accessdenied and /signedout (shown to a caller
+    the application has refused or signed out, before or instead of the UI) and /Error (shown when a request
+    failed). None of them may depend on a JavaScript bundle loading, so this layout requests nothing: the styles
+    are inline and there are no scripts, fonts or images.
+
+    Each page carries its text in Icelandic (the default language) and English, kafli 10.3. The English part is
+    marked lang="en" so screen readers pronounce it correctly (WCAG 3.1.2).
+*@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – TEMPLATE</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background-color: #f2f5fd;
+            color: #202c53;
+            font-family: "IBM Plex Sans", "Helvetica Neue", arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        main {
+            width: 100%;
+            max-width: 34rem;
+            padding: 32px;
+            background-color: #fff;
+            border: 1px solid #b2c7ed;
+            border-radius: 8px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 1.5rem;
+        }
+
+        p {
+            margin: 0 0 12px;
+        }
+
+        .english {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #b2c7ed;
+        }
+
+        .muted {
+            color: #3d4e7a;
+            font-size: 0.875rem;
+        }
+
+        .button {
+            display: inline-block;
+            min-height: 44px;
+            padding: 10px 24px;
+            background-color: #0061ff;
+            color: #fff;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .button:focus-visible {
+            outline: 3px solid #202c53;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+<main>
+    @RenderBody()
+</main>
+</body>
+</html>

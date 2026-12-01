@@ -9,8 +9,9 @@
         <PackageReference Include="Digital.Health.Library.DependencyInjection" Version="2026.9.22.1828" />
         <PackageReference Include="Directorate.Health.Library.FastEndpoints.VersionEndpoint" Version="2026.6.25.1034" />
         <PackageReference Include="Directorate.Health.Library.Prometheus" Version="2026.10.26.1236" />
+        <PackageReference Include="Directorate.Health.Library.StandardProviders" Version="2026.9.22.1830" />
         <!-- Lifts the Kiota/OpenAPI packages that FastEndpoints.ClientGen.Kiota brings in above known vulnerabilities -->
-        <PackageReference Include="Microsoft.OpenApi.Kiota.Builder" Version="1.38.0" />
+        <PackageReference Include="Microsoft.OpenApi.Kiota.Builder" Version="1.39.0" />
     </ItemGroup>
 
 </Project>

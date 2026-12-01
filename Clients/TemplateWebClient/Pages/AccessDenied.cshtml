@@ -1,0 +1,23 @@
+@page
+@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Authorization
+@model Directorate.Health.TemplateUI.Clients.TemplateWebClient.Pages.AccessDenied
+
+@{
+    Layout = "Shared/_SystemPage";
+    ViewData["Title"] = "Enginn aðgangur";
+}
+
+@*
+    Island:AccessDeniedPath. Reached when sign-in succeeded but the user lacks the application access claim.
+*@
+
+<h1>Þú hefur ekki aðgang að þessu kerfi</h1>
+<p>Innskráningin tókst, en notandinn þinn hefur ekki heimild til að nota kerfið.</p>
+<p class="muted">Ef þú telur að þetta sé rangt skaltu hafa samband við kerfisstjóra á þínum vinnustað.</p>
+
+<div class="english" lang="en">
+    <h2>You do not have access to this system</h2>
+    <p>You signed in, but your user has not been granted access to this system.</p>
+    <p class="muted">If you think this is wrong, contact the system administrator at your workplace.</p>
+</div>

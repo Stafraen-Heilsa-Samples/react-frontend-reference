@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { resetAuthRecoveryForTests } from '@/api/authRecovery';
 import { client } from '@/api/client';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -49,10 +50,30 @@ describe('client', () => {
     });
   });
 
-  it('Get_Unauthorized_ThrowsUnauthorizedError', async () => {
+  it('Get_Unauthorized_ReloadsToSignInAndNeverSettles', async () => {
+    resetAuthRecoveryForTests();
+    sessionStorage.clear();
+    const reload = vi.fn();
+    vi.stubGlobal('location', { origin: 'http://localhost', reload, assign: vi.fn() });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
 
-    await expect(client.get('/api/v1/examples')).rejects.toMatchObject({ status: 401 });
+    const settled = vi.fn();
+    void client.get('/api/v1/examples').then(settled, settled);
+    await vi.waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    expect(settled).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('auth.reloadAt')).not.toBeNull();
+  });
+
+  it('Get_Forbidden_ThrowsApiErrorWithStatus403', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ title: 'Forbidden' }, 403)));
+
+    await expect(client.get('/api/v1/examples')).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      status: 403,
+    });
   });
 
   it('Delete_NoContent_Resolves', async () => {

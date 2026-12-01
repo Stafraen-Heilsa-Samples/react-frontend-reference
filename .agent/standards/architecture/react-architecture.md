@@ -147,3 +147,8 @@ export function useExamples() {
 | No secrets in query params | Use the request body for sensitive data |
 | Backend enforces auth | Frontend only displays permissions, never enforces |
 | No health data in console | Sensitive data must never be logged in the frontend |
+| Session in an HttpOnly cookie | The server signs users in (Ísland.is or Saga) and keeps the session in an HttpOnly cookie; React never sees a token and stores nothing about authentication |
+| 401 means reload once | `client.ts` hands a 401 to `authRecovery.ts`: one reload to sign in again, then the `AuthFailedNotice` |
+| 403 means show a message | Signed in without the permission; show a localized message, do not redirect |
+
+Details: [`../security/authentication.md`](../security/authentication.md) and `Docs/adr/0002-authentication-and-authorization.md`.

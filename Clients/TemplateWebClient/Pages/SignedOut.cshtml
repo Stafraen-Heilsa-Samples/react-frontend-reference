@@ -1,0 +1,22 @@
+@page
+@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Authorization
+@model Directorate.Health.TemplateUI.Clients.TemplateWebClient.Pages.SignedOut
+
+@{
+    Layout = "Shared/_SystemPage";
+    ViewData["Title"] = "Útskráð";
+}
+
+@*
+    Island:SignedOutRedirectUri. The link goes to "/" as a full navigation: that starts sign-in again.
+*@
+
+<h1>Þú hefur verið skráð(ur) út</h1>
+<p>Þú getur lokað þessum glugga eða skráð þig inn aftur.</p>
+<p><a class="button" href="/">Skrá inn aftur</a></p>
+
+<div class="english" lang="en">
+    <h2>You have been signed out</h2>
+    <p>You can close this window or <a href="/">sign in again</a>.</p>
+</div>

@@ -1,7 +1,11 @@
-import { Globe, LayoutDashboard } from 'lucide-react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Globe, LayoutDashboard, LogOut } from 'lucide-react';
+import { Link, Outlet, useLocation, useSearchParams } from 'react-router';
 
+import { AUTH_FAILED_PARAM } from '@/api/authRecovery';
+import { SIGN_OUT_URL } from '@/api/Session';
+import { AuthFailedNotice } from '@/components/Sameiginlegt/AuthFailedNotice';
 import { useLocale } from '@/hooks/useLocale';
+import { useSession } from '@/hooks/useSession';
 import type { Messages } from '@/locales/messages';
 
 interface NavItem {
@@ -14,7 +18,13 @@ const navigationItems: NavItem[] = [{ path: '/', labelKey: 'home', icon: LayoutD
 
 export function Layout() {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { locale, t, setLocale } = useLocale();
+
+  // After a failed sign-in recovery, show the notice and make no API calls: another 401 would only
+  // start the recovery again.
+  const authFailed = searchParams.get(AUTH_FAILED_PARAM) === '1';
+  const session = useSession(!authFailed);
 
   function isActive(path: string): boolean {
     if (path === '/') {
@@ -64,6 +74,19 @@ export function Layout() {
         {/* Bottom Section */}
         <div className="border-t border-[#3d4e7a]">
           <div className="px-6 py-3 text-sm text-[#b2c7ed] space-y-2">
+            {session.status === 'success' && (
+              <>
+                <p>
+                  <span className="sr-only">{t.layout.signedInAs}: </span>
+                  <span className="text-white">{session.data.name}</span>
+                </p>
+                {/* A full navigation: sign-out is a redirect chain through the identity provider */}
+                <a href={SIGN_OUT_URL} className="flex items-center gap-2 hover:text-white">
+                  <LogOut size={16} aria-hidden="true" />
+                  <span>{t.layout.signOut}</span>
+                </a>
+              </>
+            )}
             <button
               type="button"
               onClick={handleLanguageToggle}
@@ -78,9 +101,7 @@ export function Layout() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <Outlet />
-      </main>
+      <main className="flex-1 overflow-auto">{authFailed ? <AuthFailedNotice /> : <Outlet />}</main>
     </div>
   );
 }

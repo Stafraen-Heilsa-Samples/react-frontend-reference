@@ -4,11 +4,11 @@ import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderApp } from '../../renderApp';
-import { sampleOverview, stubOverviewApi } from '../../stubOverviewApi';
+import { sampleOverview, sampleSession, stubOverviewApi } from '../../stubOverviewApi';
 
 describe('Layout', () => {
   beforeEach(() => {
-    // The Home page calls GET /api/overview; answer it so the page settles.
+    // The Home page calls GET /api/overview and the layout GET /api/session; answer both.
     stubOverviewApi();
   });
 
@@ -52,5 +52,28 @@ describe('Layout', () => {
       expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
       unmount();
     }
+  });
+
+  it('Render_SignedIn_ShowsUserNameAndSignOutLink', async () => {
+    renderApp();
+
+    expect(await screen.findByText(sampleSession.name)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Skrá út' })).toHaveAttribute(
+      'href',
+      '/api/session/signout',
+    );
+  });
+
+  it('Render_AuthFailedParameter_ShowsNoticeAndCallsNoApi', async () => {
+    const fetchMock = stubOverviewApi();
+
+    renderApp('/?authFailed=1', 'en');
+
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not sign you in again');
+    expect(screen.getByRole('link', { name: 'Sign in again' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('heading', { level: 1, name: 'Welcome' })).not.toBeInTheDocument();
+    // Another 401 here would only restart the recovery, so nothing is fetched
+    await Promise.resolve();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

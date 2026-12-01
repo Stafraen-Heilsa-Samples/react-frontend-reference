@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <AssemblyName>Directorate.Health.TemplateUI.Core.Providers</AssemblyName>
+        <RootNamespace>Directorate.Health.TemplateUI.Core.Providers</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- IHttpContextAccessor, to read the claims of the signed-in user -->
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Digital.Health.Library.DependencyInjection.Abstractions" Version="2026.9.22.1828" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Configuration\Configuration.csproj" />
+    </ItemGroup>
+
+</Project>

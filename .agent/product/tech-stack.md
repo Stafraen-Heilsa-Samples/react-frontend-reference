@@ -27,8 +27,10 @@
 |-----------|--------|-------|
 | **Runtime** | .NET 10 (LTS), ASP.NET Core | One service: API + static React UI |
 | **API style** | FastEndpoints (REPR) under `/api`, via `Directorate.Health.Library.FastEndpoints` | OpenAPI at `/swagger` |
-| **Layout** | `Clients/`, `Core/Contracts/`, `Endpoints/`, `Managers/`, `DependencyInjection/`, `Tests/` (Viðaukar 16.1) | One `.csproj` per layer |
-| **Standard libraries** | `Directorate.Health.Library.*` (AspMiddleware, Serilog, HealthChecks, Prometheus, FastEndpoints.VersionEndpoint), `Digital.Health.Library.DependencyInjection` | Viðaukar 12 |
+| **Layout** | `Clients/`, `Core/Configuration/`, `Core/Contracts/`, `Core/Providers/`, `Endpoints/`, `Managers/`, `DependencyInjection/`, `Tests/` (Viðaukar 16.1) | One `.csproj` per layer |
+| **Standard libraries** | `Directorate.Health.Library.*` (AspMiddleware, Serilog, HealthChecks, Prometheus, FastEndpoints, FastEndpoints.VersionEndpoint, StandardProviders), `Digital.Health.Library.DependencyInjection` | Viðaukar 12 |
+| **Authentication** | `Directorate.Health.Library.CoreAuthentication`, `.IslandIsAuthentication`, `.SagaAuthentication`: Ísland.is/Saga sign-in, token exchange, HttpOnly cookie session | Viðaukar 12.6, kafli 12.2–12.4, ADR 0002 |
+| **Authorization** | Claims `Authorized.<App>` (default/fallback policy) and `<Scope>-<Operation>` per endpoint | kafli 12.3 |
 | **Tests** | xUnit, FluentAssertions, Moq, `Directorate.Health.Library.UnitTestFramework` | `Tests/UnitTests/` |
 | **Quality** | StyleCop, SonarAnalyzer, .NET analyzers, `TreatWarningsAsErrors`, IDE0130 as error | `Directory.Build.props`, `.editorconfig` |
 

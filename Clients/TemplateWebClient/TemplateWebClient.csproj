@@ -13,12 +13,24 @@
         <PackageReference Include="Directorate.Health.Library.HealthChecks" Version="2026.9.22.1828" />
         <PackageReference Include="Directorate.Health.Library.Prometheus" Version="2026.10.26.1236" />
         <PackageReference Include="Directorate.Health.Library.Serilog" Version="2026.9.22.1830" />
+
+        <!-- Authentication and authorization (Þróunarhandbók 6. útg., kafli 12.2-12.4, Viðaukar 12.6) -->
+        <PackageReference Include="Directorate.Health.Library.CoreAuthentication" Version="2026.9.22.1827" />
+        <PackageReference Include="Directorate.Health.Library.IslandIsAuthentication" Version="2026.9.22.1829" />
+        <PackageReference Include="Directorate.Health.Library.SagaAuthentication" Version="2026.9.22.1829" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.15" />
+        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.23.0" />
+        <!-- Security pin: Saga authentication brings Microsoft.Data.SqlClient, which asks for a vulnerable System.Security.Cryptography.Pkcs 9.0.x -->
+        <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\Core\Configuration\Configuration.csproj" />
         <ProjectReference Include="..\..\Core\Contracts\Contracts.csproj" />
+        <ProjectReference Include="..\..\Core\Providers\Providers.csproj" />
         <ProjectReference Include="..\..\DependencyInjection\DependencyInjection\DependencyInjection.csproj" />
         <ProjectReference Include="..\..\Endpoints\OverviewEndpoints\OverviewEndpoints.csproj" />
+        <ProjectReference Include="..\..\Endpoints\SessionEndpoints\SessionEndpoints.csproj" />
     </ItemGroup>
 
     <!--
@@ -39,6 +51,14 @@
         <!-- Source maps in Debug builds only; Release builds and the published output ship none (kafli 8.2.2.10) -->
         <FrontendSourceMap Condition="'$(Configuration)' == 'Debug'">true</FrontendSourceMap>
         <FrontendSourceMap Condition="'$(Configuration)' != 'Debug'">false</FrontendSourceMap>
+
+        <!--
+            -p:SkipFrontendBuild=true (or the SkipFrontendBuild environment variable) skips the npm targets.
+            Used by DevelopmentAuthenticationAbsenceTests, which compiles this project in Release to inspect the
+            assembly and has no business running npm. Design-time builds (IDE IntelliSense) never run npm.
+        -->
+        <SkipFrontendBuild Condition="'$(SkipFrontendBuild)' == ''">false</SkipFrontendBuild>
+        <SkipFrontendBuild Condition="'$(DesignTimeBuild)' == 'true'">true</SkipFrontendBuild>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -52,6 +72,8 @@
 
     <ItemGroup>
         <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+        <!-- The three anonymous system pages (/accessdenied, /signedout, /Error); compiled, not copied -->
+        <Content Include="Pages\**\*.cshtml" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
     </ItemGroup>
 
     <ItemGroup>
@@ -61,7 +83,7 @@
         <FrontendInputs Include="$(FrontendRoot)vite.config.ts;$(FrontendRoot)tsconfig.json;$(FrontendRoot)postcss.config.mjs" />
     </ItemGroup>
 
-    <Target Name="CheckNodeJs">
+    <Target Name="CheckNodeJs" Condition="'$(SkipFrontendBuild)' != 'true'">
         <Exec Command="node --version" ContinueOnError="true" StandardOutputImportance="low">
             <Output TaskParameter="ExitCode" PropertyName="NodeJsExitCode" />
         </Exec>
@@ -71,6 +93,7 @@
 
     <!-- npm ci only when package-lock.json changed since the last install -->
     <Target Name="NpmInstall"
+            Condition="'$(SkipFrontendBuild)' != 'true'"
             DependsOnTargets="CheckNodeJs"
             Inputs="$(FrontendRoot)package-lock.json"
             Outputs="$(FrontendRoot)node_modules\.package-lock.json">
@@ -80,6 +103,7 @@
 
     <!-- Type-check and bundle the React UI into wwwroot; the stamp is per configuration so Debug and Release do not share output -->
     <Target Name="BuildFrontend"
+            Condition="'$(SkipFrontendBuild)' != 'true'"
             BeforeTargets="Build"
             DependsOnTargets="NpmInstall"
             Inputs="@(FrontendInputs)"

@@ -29,21 +29,30 @@ The React UI is static files in `wwwroot` of the one ASP.NET service that also p
 
 - `npm run build` is `tsc --noEmit && vite build`, so a type error fails `dotnet build`.
 - Debug builds write source maps; Release builds and `dotnet publish` do not ship them.
-- `EnableDefaultContentItems` is `false` so a stale `wwwroot` is never picked up as static web assets at evaluation time.
+- `EnableDefaultContentItems` is `false` so a stale `wwwroot` is never picked up as static web assets at evaluation time. The Razor system pages are listed as `Content` explicitly.
+- `-p:SkipFrontendBuild=true` skips the npm targets (used by the Release-absence test; design-time builds skip them too).
 
 ## Runtime
 
 ```csharp
-app.UseReactUiStaticFiles();   // UseStaticFiles(): /assets/* cached 1 year (hashed), rest no-cache
+app.UseReactUiAssets();        // UseStaticFiles for /assets/* only (hashed, cached 1 year), before authentication
+app.UseRouting(); app.UseSession(); app.UseTracingMiddleware();
+app.UseHealthMonitoring();     // /system/alive, /system/ready (anonymous)
+app.UsePrometheusMetrics();    // /system/metrics (anonymous)
+app.UseAuthentication();
+app.UseMiddleware<ApiUnauthorizedMiddleware>();   // unauthenticated /api -> 401, not a redirect
+app.UseAuthorization();
 app.UseFastEndpoints(c => c.Endpoints.RoutePrefix = "api");
-app.UseHealthMonitoring();     // /system/alive, /system/ready
-app.MapReactUiFallback();      // MapFallbackToFile("index.html"); unknown /api/* and /system/* stay 404
+app.MapRazorPages();           // /accessdenied, /signedout, /Error (anonymous)
+app.MapReactUiFallback();      // MapFallbackToFile("index.html") behind the fallback policy; unknown /api/* and /system/* stay 404
 ```
+
+`index.html` is never served as a static file: only the fallback route serves it, so the shell only reaches a signed-in, authorized user. See `../security/authentication.md`.
 
 ## Development
 
-- `dotnet run --project Clients/TemplateWebClient` builds everything and serves UI + API on one origin.
-- Optional hot reload: run `dotnet run` and `npm run dev` together. Vite proxies `/api` to `https://localhost:5001`. This is a development convenience only.
+- `dotnet run --project Clients/TemplateWebClient` builds everything and serves UI + API on one origin. Without a registered Ísland.is client, turn on the development authentication handler first: `dotnet user-secrets set DevAuthentication:Enabled true --project Clients/TemplateWebClient`.
+- Optional hot reload: run `dotnet run` and `npm run dev` together. Vite proxies `/api` to `https://localhost:5001`. This is a development convenience only; sign-in still happens on the ASP.NET origin.
 
 ## Docker and Kubernetes
 

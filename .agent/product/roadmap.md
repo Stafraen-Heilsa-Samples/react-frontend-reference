@@ -7,7 +7,12 @@
 - Docker image packages `dotnet publish` output only; one `.kube` chart
 - Unused shadcn/ui primitives and their packages removed; ADR 0001 records the remaining choices
 
-## Phase 2: Next
+## Phase 2: Authentication and authorization (done)
+- Ísland.is and Saga sign-in with token exchange and an HttpOnly cookie session (CoreAuthentication, IslandIsAuthentication, SagaAuthentication)
+- `<Scope>-<Operation>` claim policies; `GET /api/overview` requires `Overview-Read`; `GET /api/session` and sign-out
+- 401 recovery and a localized notice in the UI; development-only authentication handler with a Release-absence test; ADR 0002
+
+## Phase 3: Next
 - Generate `src/types/` from the OpenAPI document (`/swagger/v1/swagger.json`) in the build
-- Add the buyer's standard authentication (cookie-based, Island.is) to the hosting service
+- Add antiforgery (header token) before the first mutating endpoint
 - Move to ESLint 10 when the React, jsx-a11y and import plugins support it

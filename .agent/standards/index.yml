@@ -10,6 +10,10 @@ testing:
   test-rules:
     description: Vitest + React Testing Library + axe-core and xUnit in Tests/UnitTests, Function_Case_ExpectedResult naming, >=80% new-code and >=65% total coverage (Þróunarhandbók 6. útg., kafli 13.2.1)
 
+security:
+  authentication:
+    description: Ísland.is and Saga sign-in with token exchange and a cookie session (CoreAuthentication, IslandIsAuthentication, SagaAuthentication), <Scope>-<Operation> claim policies, 401/403 handling in the React UI, development-only authentication handler and its Release-absence test
+
 deployment:
   hosting:
-    description: React UI built by an MSBuild target into wwwroot of Clients/TemplateWebClient, UseStaticFiles + MapFallbackToFile, no Node.js at runtime, Docker packages dotnet publish output only, one .kube chart
+    description: React UI built by an MSBuild target into wwwroot of Clients/TemplateWebClient, UseStaticFiles for /assets only + MapFallbackToFile behind sign-in, no Node.js at runtime, Docker packages dotnet publish output only, one .kube chart

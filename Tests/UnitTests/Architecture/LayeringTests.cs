@@ -95,8 +95,10 @@ public class LayeringTests
             // Check if any projects not under the allowed path reference the projects in question
             foreach (var project in projects)
             {
-                // Exclude projects that are allowed to reference and projects within the pathsegment from the check
-                if (project.FullPath.Contains(projectsInFolder) || project.FullPath.Contains(pathSegment))
+                // Exclude projects that are allowed to reference, projects within the pathsegment and the test
+                // projects (which host the client in process to test the real pipeline) from the check
+                if (project.FullPath.Contains(projectsInFolder) || project.FullPath.Contains(pathSegment) ||
+                    project.FullPath.Contains($"{Path.DirectorySeparatorChar}Tests{Path.DirectorySeparatorChar}"))
                 {
                     continue;
                 }

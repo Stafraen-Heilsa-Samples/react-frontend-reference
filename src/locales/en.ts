@@ -8,6 +8,8 @@ export const en: Messages = {
     mainNavigation: 'Main navigation',
     languageSwitch: 'Skipta yfir á íslensku',
     currentLanguage: 'English',
+    signedInAs: 'Signed in',
+    signOut: 'Sign out',
   },
   nav: {
     home: 'Overview',
@@ -21,9 +23,11 @@ export const en: Messages = {
     serverTime: 'Server time',
     loading: 'Loading…',
     loadError: 'Could not load data from the service.',
+    forbidden: 'You do not have permission to view the service status.',
   },
-  errors: {
-    unauthorized: 'Unauthorized',
-    loginAgain: 'Please log in again.',
+  authFailed: {
+    title: 'We could not sign you in again',
+    body: 'Your session expired and could not be renewed. Sign in again to continue.',
+    action: 'Sign in again',
   },
 };

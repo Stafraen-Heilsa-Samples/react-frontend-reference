@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <AssemblyName>Directorate.Health.TemplateUI.Endpoints.SessionEndpoints</AssemblyName>
+        <RootNamespace>Directorate.Health.TemplateUI.Endpoints.SessionEndpoints</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Directorate.Health.Library.FastEndpoints" Version="2026.6.25.1034" />
+        <!-- The sign-out endpoint signs out of the OpenID Connect (Ísland.is) scheme by name -->
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.15" />
+        <!-- Lifts the Kiota/OpenAPI packages that FastEndpoints.ClientGen.Kiota brings in above known vulnerabilities -->
+        <PackageReference Include="Microsoft.OpenApi.Kiota.Builder" Version="1.39.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Core\Contracts\Contracts.csproj" />
+        <ProjectReference Include="..\..\Core\Providers\Providers.csproj" />
+    </ItemGroup>
+
+</Project>
