@@ -5,6 +5,8 @@
 - **xUnit** (`*.cs`, `UnitTests.csproj`): run with `dotnet test TemplateUiWeb.sln`.
 - **Vitest + React Testing Library + axe-core** (`*.test.ts(x)`, mirroring `src/`): run with `npm test`.
 
+`Tests/IntegrationTests/` holds the integration tests (kafli 13.2.3): `IntegrationTests.csproj` runs the real `Program.cs` pipeline in process with `TestAuthenticationHandler` instead of Ísland.is. Folders mirror the URL paths (`Api/` = `/api`). They are a separate project on purpose: FastEndpoints keeps the in-process host's service provider in static state, which breaks `Factory.Create` in unit tests that share the test process. `dotnet test TemplateUiWeb.sln` runs both projects.
+
 | Folder | Contents |
 |--------|----------|
 | `Architecture/` | Layering, naming, warnings-as-errors, and `DevelopmentAuthenticationAbsenceTests` (compiles the client in Release and fails if the development authentication handler is in it) |

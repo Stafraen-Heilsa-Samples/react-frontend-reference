@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace Directorate.Health.TemplateUI.Tests.UnitTests.Endpoints;
+namespace Directorate.Health.TemplateUI.Tests.IntegrationTests.Api;
 
 /// <summary>
 /// Runs the real <c>Program.cs</c> pipeline in process, with one change: requests are authenticated and

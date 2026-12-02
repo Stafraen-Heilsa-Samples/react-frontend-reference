@@ -12,7 +12,7 @@ One ASP.NET service, `Clients/TemplateWebClient`, provides the API (FastEndpoint
 
 ```bash
 dotnet build TemplateUiWeb.sln                       # Builds .NET and the React UI; a TS error fails it
-dotnet test TemplateUiWeb.sln                        # xUnit: endpoints (401/403/200), managers, architecture rules incl. Release-absence of the dev auth handler
+dotnet test TemplateUiWeb.sln                        # xUnit: unit tests (managers, architecture incl. Release-absence of the dev auth handler) and integration tests (401/403/200)
 dotnet user-secrets set DevAuthentication:Enabled true --project Clients/TemplateWebClient   # once: local sign-in bypass (Debug + Development only)
 dotnet run --project Clients/TemplateWebClient       # UI + API on https://localhost:5001
 
@@ -48,7 +48,7 @@ Detailed standards live in `.agent/` (Viðaukar 21.2):
 
 - **No business logic in the front end.** The UI fetches, displays and sends user actions to the backend.
 - **No authorization decisions.** The front end shows or hides UI based on API permissions (`GET /api/session`); the backend enforces them.
-- **Every endpoint is protected.** Default/fallback policy = signed in + `Authorized.TemplateUiWeb`. Data endpoints add `Policies(PermissionClaims.<Scope><Operation>)` (claims, never roles, kafli 12.3) and get 401/403/200 tests through `TemplateWebClientFactory`. Never `AllowAnonymous()` on `/api`.
+- **Every endpoint is protected.** Default/fallback policy = signed in + `Authorized.TemplateUiWeb`. Data endpoints add `Policies(PermissionClaims.<Scope><Operation>)` (claims, never roles, kafli 12.3) and get 401/403/200 tests through `TemplateWebClientFactory` in `Tests/IntegrationTests/`. Never `AllowAnonymous()` on `/api`.
 - **No auth data in the browser.** Session is an HttpOnly cookie. 401 → `authRecovery.ts` (reload once, then `AuthFailedNotice`); 403 → localized message. Sign-out is a link to `/api/session/signout`.
 - **Development authentication handler** stays `#if DEBUG` + Development + `DevAuthentication:Enabled`. Synthetic identities only (`0101302989`, `0101303019`).
 - **TypeScript `strict`**, plus `exactOptionalPropertyTypes`, `noUncheckedSideEffectImports`, `noUncheckedIndexedAccess`. No `any`, no non-null assertions (`!`). TypeScript is pinned at 5.9.3.
@@ -89,6 +89,7 @@ src/
 ├── locales/                 # is.ts (default), en.ts, messages.ts
 └── styles/                  # CSS: tailwind, theme, fonts
 Tests/UnitTests/             # xUnit *.cs (mirrors the solution) and Vitest *.test.ts(x) (mirrors src/)
+Tests/IntegrationTests/      # xUnit, real Program.cs pipeline in process (kafli 13.2.3); folders mirror URL paths
 ```
 
 Keep React flat, with no more than three folder levels (kafli 9.5.5). ESLint `import/no-restricted-paths` enforces the layering: `components/` must not import `pages/`; `hooks/` must not import `pages/` or `components/`; `api/` must not import UI code; `types/` and `locales/` import nothing internal. In .NET, each layer is its own `.csproj`; `Tests/UnitTests/Architecture/` checks the references.

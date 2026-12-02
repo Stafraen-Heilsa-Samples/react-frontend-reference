@@ -96,7 +96,8 @@ Test the frontend's communication with the backend API.
 
 ### 3.5 Endpoint Authorization Tests (.NET)
 
-- `Tests/UnitTests/Endpoints/TemplateWebClientFactory.cs` runs the real `Program.cs` pipeline with `TestAuthenticationHandler` in place of Ísland.is (headers `X-Test-Anonymous` and `X-Test-Claims`).
+- `Tests/IntegrationTests/Api/TemplateWebClientFactory.cs` runs the real `Program.cs` pipeline with `TestAuthenticationHandler` in place of Ísland.is (headers `X-Test-Anonymous` and `X-Test-Claims`).
+- Integration tests live in their own project, `Tests/IntegrationTests/`, with folders mirroring the URL paths (kafli 13.2.3; Viðaukar 16.4). Never put in-process host tests in `Tests/UnitTests/`: FastEndpoints keeps the host's service provider in static state, and `Factory.Create` in a unit test that runs after the host is disposed then fails with `ObjectDisposedException`.
 - Every protected endpoint has three tests: 401 unauthenticated (empty body, no redirect), 403 without its `<Scope>-<Operation>` claim, 200 with it.
 - `Architecture/DevelopmentAuthenticationAbsenceTests.cs` compiles the client in Release and must stay green.
 

@@ -6,7 +6,7 @@ using Directorate.Health.TemplateUI.Core.Contracts.Session;
 using FluentAssertions;
 using Xunit;
 
-namespace Directorate.Health.TemplateUI.Tests.UnitTests.Endpoints;
+namespace Directorate.Health.TemplateUI.Tests.IntegrationTests.Api;
 
 /// <summary>
 /// Authentication and authorization through the real pipeline (Þróunarhandbók 6. útg., kafli 12.2–12.4):

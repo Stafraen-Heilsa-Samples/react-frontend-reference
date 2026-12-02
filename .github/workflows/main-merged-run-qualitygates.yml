@@ -62,3 +62,8 @@ jobs:
           sonar-exclusions: "**/wwwroot/**, Docs/**, Tests/**, DependencyInjection/DependencyInjection/**, node_modules/**, coverage/**, .github/**, .kube/**, .idea/**"
           dotnet-version: '10.x'
           sonar-disabled: true
+
+      # Integration tests (kafli 13.2.3) run in their own test process; the build-and-test step above
+      # restored the solution and runs the unit tests.
+      - name: Integration test solution
+        run: dotnet test Tests/IntegrationTests/IntegrationTests.csproj --no-restore --configuration Debug --logger "trx;LogFilePrefix=integrationTestResults"

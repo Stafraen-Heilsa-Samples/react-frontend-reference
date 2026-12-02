@@ -27,8 +27,6 @@
         <PackageReference Include="Directorate.Health.Library.FastEndpoints" Version="2026.6.25.1034" />
         <PackageReference Include="Directorate.Health.Library.UnitTestFramework" Version="2026.9.22.1830" />
         <PackageReference Include="FluentAssertions" Version="[7.2.0]" />
-        <!-- Hosts the real Program.cs pipeline in process, with a test authentication scheme. See Endpoints/TemplateWebClientFactory.cs. -->
-        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" IncludeAssets="all" />
         <PackageReference Include="Moq" Version="4.21.0" />
         <PackageReference Include="xunit" Version="2.9.3" />

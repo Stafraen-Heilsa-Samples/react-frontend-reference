@@ -149,6 +149,7 @@ Logs go to the console in ECS JSON format. Health: `/system/alive`, `/system/rea
 ├── Managers/OverviewManager/      # Flow and rules behind the endpoints
 ├── DependencyInjection/           # IServiceRegistry classes for the standard libraries
 ├── Tests/UnitTests/               # xUnit (*.cs) and Vitest (*.test.ts[x]) side by side
+├── Tests/IntegrationTests/        # xUnit, real pipeline in process (kafli 13.2.3)
 ├── Docs/                          # INDEX.md and ADRs
 ├── src/                           # React UI
 │   ├── main.tsx, App.tsx          # Entry point, locale provider + router

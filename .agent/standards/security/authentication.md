@@ -42,5 +42,5 @@ builder.Services
 
 ## Tests
 
-- Endpoint authorization is tested through the real pipeline: `Tests/UnitTests/Endpoints/TemplateWebClientFactory.cs` + `TestAuthenticationHandler` (headers `X-Test-Anonymous`, `X-Test-Claims`).
+- Endpoint authorization is tested through the real pipeline: `Tests/IntegrationTests/Api/TemplateWebClientFactory.cs` + `TestAuthenticationHandler` (headers `X-Test-Anonymous`, `X-Test-Claims`).
 - Every protected endpoint needs: 401 unauthenticated, 403 without its claim, 200 with it.

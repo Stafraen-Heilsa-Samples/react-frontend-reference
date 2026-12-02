@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Directorate.Health.TemplateUI.Tests.UnitTests.Endpoints;
+namespace Directorate.Health.TemplateUI.Tests.IntegrationTests.Api;
 
 /// <summary>
 /// Stands in for Ísland.is and Saga in endpoint tests, so a test can choose per request who the caller is.
