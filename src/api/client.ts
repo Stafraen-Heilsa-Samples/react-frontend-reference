@@ -1,3 +1,4 @@
+import { antiforgeryHeaders } from '@/api/antiforgery';
 import { recoverFromUnauthenticated } from '@/api/authRecovery';
 import { ApiRequestError } from '@/types/api';
 
@@ -23,6 +24,10 @@ function parseErrorBody(errorBody: unknown, status: number): ApiRequestError {
 }
 
 /**
+ * 400 from a failed antiforgery check (see `antiforgery.ts`) is not retried or recovered from here: it is
+ * thrown as an `ApiRequestError` with status 400 like any other 400, so it can never start a loop. The
+ * server did not run the endpoint. A reload fetches a fresh token through `GET /api/session`.
+ *
  * 401: the session has expired. Start the sign-in recovery (a reload, see `authRecovery.ts`) and never
  * settle, because the page is about to be replaced and nothing should render an error in the meantime.
  *
@@ -63,16 +68,20 @@ function buildUrl(path: string, params?: Record<string, string>): string {
   return url.toString();
 }
 
-function getJsonHeaders(): HeadersInit {
+/** JSON headers, plus the antiforgery token on unsafe methods (POST, PUT, PATCH, DELETE). */
+function getJsonHeaders(method: string): HeadersInit {
   return {
     'Content-Type': 'application/json',
     Accept: 'application/json',
+    ...antiforgeryHeaders(method),
   };
 }
 
-function getAcceptHeaders(): HeadersInit {
+/** Accept header, plus the antiforgery token on unsafe methods. */
+function getAcceptHeaders(method: string): HeadersInit {
   return {
     Accept: 'application/json',
+    ...antiforgeryHeaders(method),
   };
 }
 
@@ -80,7 +89,7 @@ export const client = {
   get: async <T>(url: string, params?: Record<string, string>): Promise<T> => {
     const response = await fetch(buildUrl(url, params), {
       method: 'GET',
-      headers: getAcceptHeaders(),
+      headers: getAcceptHeaders('GET'),
       credentials: 'include',
     });
     return handleResponse<T>(response);
@@ -89,7 +98,7 @@ export const client = {
   post: async <T>(url: string, body?: unknown): Promise<T> => {
     const response = await fetch(buildUrl(url), {
       method: 'POST',
-      headers: getJsonHeaders(),
+      headers: getJsonHeaders('POST'),
       credentials: 'include',
       body: body !== undefined ? JSON.stringify(body) : null,
     });
@@ -99,7 +108,17 @@ export const client = {
   put: async <T>(url: string, body?: unknown): Promise<T> => {
     const response = await fetch(buildUrl(url), {
       method: 'PUT',
-      headers: getJsonHeaders(),
+      headers: getJsonHeaders('PUT'),
+      credentials: 'include',
+      body: body !== undefined ? JSON.stringify(body) : null,
+    });
+    return handleResponse<T>(response);
+  },
+
+  patch: async <T>(url: string, body?: unknown): Promise<T> => {
+    const response = await fetch(buildUrl(url), {
+      method: 'PATCH',
+      headers: getJsonHeaders('PATCH'),
       credentials: 'include',
       body: body !== undefined ? JSON.stringify(body) : null,
     });
@@ -109,7 +128,7 @@ export const client = {
   delete: async (url: string): Promise<void> => {
     const response = await fetch(buildUrl(url), {
       method: 'DELETE',
-      headers: getAcceptHeaders(),
+      headers: getAcceptHeaders('DELETE'),
       credentials: 'include',
     });
     await handleResponse<undefined>(response);

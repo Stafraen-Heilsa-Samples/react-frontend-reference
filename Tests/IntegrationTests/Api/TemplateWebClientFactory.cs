@@ -21,11 +21,18 @@ namespace Directorate.Health.TemplateUI.Tests.IntegrationTests.Api;
 public sealed class TemplateWebClientFactory : WebApplicationFactory<Program>
 {
     /// <summary>
-    /// Creates a client that does not follow redirects, so a test can see a 302.
+    /// Creates a client that does not follow redirects, so a test can see a 302. It talks HTTPS, as the
+    /// browser does (the antiforgery cookie is Secure-only), and keeps no cookies: a test sends the cookies it
+    /// means to send.
     /// </summary>
     /// <returns>An HTTP client for the in-process server.</returns>
     public HttpClient CreateNonRedirectingClient()
-        => CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        => CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            HandleCookies = false,
+            BaseAddress = new Uri("https://localhost"),
+        });
 
     /// <inheritdoc />
     protected override void ConfigureWebHost(IWebHostBuilder builder)

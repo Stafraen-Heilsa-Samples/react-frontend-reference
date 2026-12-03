@@ -11,8 +11,8 @@
 - Ísland.is and Saga sign-in with token exchange and an HttpOnly cookie session (CoreAuthentication, IslandIsAuthentication, SagaAuthentication)
 - `<Scope>-<Operation>` claim policies; `GET /api/overview` requires `Overview-Read`; `GET /api/session` and sign-out
 - 401 recovery and a localized notice in the UI; development-only authentication handler with a Release-absence test; ADR 0002
+- Antiforgery (CSRF) on every unsafe `/api` request, default on; sign-out as `POST`; ADR 0003
 
 ## Phase 3: Next
 - Generate `src/types/` from the OpenAPI document (`/swagger/v1/swagger.json`) in the build
-- Add antiforgery (header token) before the first mutating endpoint
 - Move to ESLint 10 when the React, jsx-a11y and import plugins support it

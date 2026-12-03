@@ -10,9 +10,9 @@
 | Folder | Contents |
 |--------|----------|
 | `Architecture/` | Layering, naming, warnings-as-errors, and `DevelopmentAuthenticationAbsenceTests` (compiles the client in Release and fails if the development authentication handler is in it) |
-| `Clients/TemplateWebClient/` | Unit tests for the host's own classes (`ApiUnauthorizedMiddleware`) |
+| `Clients/TemplateWebClient/` | Unit tests for the host's own classes (`ApiUnauthorizedMiddleware`, `ApiAntiforgeryMiddleware`) |
 | `Core/` | Providers and configuration |
-| `Endpoints/` | `TemplateWebClientFactory` runs the real `Program.cs` pipeline with `TestAuthenticationHandler`; `AuthorizationTests` check 401 / 403 / 200, the anonymous pages and probes |
+| `Endpoints/` | Unit tests for the FastEndpoints endpoints (`Factory.Create`). The 401 / 403 / 200, antiforgery and sign-out tests through the real pipeline are integration tests in `Tests/IntegrationTests/Api/` |
 | `Managers/` | Manager logic with mocked dependencies |
 | `api/`, `components/`, `pages/`, `hooks/` | Vitest tests for `src/` |
 

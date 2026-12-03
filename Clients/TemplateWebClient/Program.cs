@@ -96,6 +96,10 @@ public class Program
 
             builder.Services.Configure<CookiePolicyOptions>(options => { options.Secure = CookieSecurePolicy.Always; });
 
+            // CSRF protection for the cookie session: every unsafe /api request needs the antiforgery token,
+            // which GET /api/session hands to the UI. See Middleware/ApiAntiforgeryMiddleware.cs.
+            ApiAntiforgeryMiddleware.AddApiAntiforgery(builder.Services);
+
             // /accessdenied, /signedout and /Error. Served before or instead of the React UI, so they must not
             // depend on the bundle. They are the only Razor pages.
             builder.Services.AddRazorPages();
@@ -158,6 +162,10 @@ public class Program
             app.UseMiddleware<ApiUnauthorizedMiddleware>();
 
             app.UseAuthorization();
+
+            // Antiforgery, default on: POST/PUT/PATCH/DELETE under /api without a valid token is a 400 and never
+            // reaches the endpoint. After authorization, so 401 and 403 come first.
+            app.UseMiddleware<ApiAntiforgeryMiddleware>();
 
             app.UseFastEndpoints(c =>
                                  {

@@ -1,9 +1,9 @@
-import { Globe, LayoutDashboard, LogOut } from 'lucide-react';
+import { Globe, LayoutDashboard } from 'lucide-react';
 import { Link, Outlet, useLocation, useSearchParams } from 'react-router';
 
 import { AUTH_FAILED_PARAM } from '@/api/authRecovery';
-import { SIGN_OUT_URL } from '@/api/Session';
 import { AuthFailedNotice } from '@/components/Sameiginlegt/AuthFailedNotice';
+import { SignOutForm } from '@/components/Sameiginlegt/SignOutForm';
 import { useLocale } from '@/hooks/useLocale';
 import { useSession } from '@/hooks/useSession';
 import type { Messages } from '@/locales/messages';
@@ -80,11 +80,7 @@ export function Layout() {
                   <span className="sr-only">{t.layout.signedInAs}: </span>
                   <span className="text-white">{session.data.name}</span>
                 </p>
-                {/* A full navigation: sign-out is a redirect chain through the identity provider */}
-                <a href={SIGN_OUT_URL} className="flex items-center gap-2 hover:text-white">
-                  <LogOut size={16} aria-hidden="true" />
-                  <span>{t.layout.signOut}</span>
-                </a>
+                <SignOutForm />
               </>
             )}
             <button

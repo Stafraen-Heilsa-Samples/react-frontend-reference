@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,14 +54,31 @@ describe('Layout', () => {
     }
   });
 
-  it('Render_SignedIn_ShowsUserNameAndSignOutLink', async () => {
+  it('Render_SignedIn_ShowsUserNameAndSignOutForm', async () => {
     renderApp();
 
     expect(await screen.findByText(sampleSession.name)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Skrá út' })).toHaveAttribute(
-      'href',
-      '/api/session/signout',
-    );
+    const button = screen.getByRole('button', { name: 'Skrá út' });
+    const form = button.closest('form');
+    expect(form).toHaveAttribute('method', 'post');
+    expect(form).toHaveAttribute('action', '/api/session/signout');
+  });
+
+  it('SignOutForm_Submitted_SendsTheCurrentAntiforgeryToken', async () => {
+    renderApp();
+    const button = await screen.findByRole('button', { name: 'Skrá út' });
+    document.cookie = 'XSRF-TOKEN=token-1; path=/';
+
+    const form = button.closest('form');
+    if (!form) {
+      throw new Error('The sign-out button is not in a form');
+    }
+    fireEvent.submit(form);
+
+    const field = form.querySelector<HTMLInputElement>('input[name="__RequestVerificationToken"]');
+    expect(field?.type).toBe('hidden');
+    expect(field?.value).toBe('token-1');
+    document.cookie = 'XSRF-TOKEN=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
   });
 
   it('Render_AuthFailedParameter_ShowsNoticeAndCallsNoApi', async () => {

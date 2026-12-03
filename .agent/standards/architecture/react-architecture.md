@@ -150,5 +150,6 @@ export function useExamples() {
 | Session in an HttpOnly cookie | The server signs users in (Ísland.is or Saga) and keeps the session in an HttpOnly cookie; React never sees a token and stores nothing about authentication |
 | 401 means reload once | `client.ts` hands a 401 to `authRecovery.ts`: one reload to sign in again, then the `AuthFailedNotice` |
 | 403 means show a message | Signed in without the permission; show a localized message, do not redirect |
+| Antiforgery on unsafe methods | `client.ts` sends `X-XSRF-TOKEN` from the `XSRF-TOKEN` cookie on POST/PUT/PATCH/DELETE; the server answers 400 without it. Never `fetch` directly |
 
 Details: [`../security/authentication.md`](../security/authentication.md) and `Docs/adr/0002-authentication-and-authorization.md`.

@@ -92,7 +92,7 @@ Test the frontend's communication with the backend API.
 - Test all endpoints used by the frontend — both success and error responses
 - Test authentication flows: login, logout, expired token, 401/403
 - Test that the frontend handles unexpected API responses (500, timeout, malformed JSON)
-- In this repository, `fetch` is stubbed per URL (`Tests/UnitTests/stubOverviewApi.ts`); 401 recovery is covered in `api/authRecovery.test.ts` and `api/client.test.ts`, the notice and session display in `components/Sameiginlegt/Layout.test.tsx`
+- In this repository, `fetch` is stubbed per URL (`Tests/UnitTests/stubOverviewApi.ts`); 401 recovery is covered in `api/authRecovery.test.ts` and `api/client.test.ts`, the antiforgery header in `api/antiforgery.test.ts` and `api/client.test.ts`, the notice, session display and sign-out form in `components/Sameiginlegt/Layout.test.tsx`
 
 ### 3.5 Endpoint Authorization Tests (.NET)
 

@@ -12,7 +12,7 @@ namespace Directorate.Health.TemplateUI.Clients.TemplateWebClient.Middleware;
 /// <para>
 /// <b>Why the test is on the principal and not on the response status.</b> Signing out of OpenID Connect is a
 /// redirect on purpose. Rewriting every 302 under <c>/api</c> into a 401 would break
-/// <c>GET /api/session/signout</c>; testing whether the caller is authenticated on the way in does not.
+/// <c>POST /api/session/signout</c>; testing whether the caller is authenticated on the way in does not.
 /// </para>
 /// <para>
 /// An authenticated caller without the required claim is not handled here: that is a 403, and the

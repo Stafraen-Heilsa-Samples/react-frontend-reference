@@ -15,6 +15,7 @@ ADRs follow Þróunarhandbók 6. útg., kafli 15.2.2.
 |-----|----------|
 | [0001](adr/0001-hosted-react-ui.md) | Hosted React UI served by the ASP.NET API service: build route, TypeScript version, client-side routing, runtime dependencies |
 | [0002](adr/0002-authentication-and-authorization.md) | Ísland.is and Saga sign-in with token exchange and a cookie session, `<Scope>-<Operation>` claims, 401 handling in the UI, the development-only authentication handler, why the API stays in this service |
+| [0003](adr/0003-antiforgery.md) | Antiforgery (CSRF) protection: default-on token check for every unsafe `/api` request, token from `GET /api/session`, sign-out as `POST` |
 
 ## Related documentation
 

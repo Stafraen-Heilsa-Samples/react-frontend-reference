@@ -13,10 +13,13 @@ namespace Directorate.Health.TemplateUI.Endpoints.SessionEndpoints.Endpoints;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A <c>GET</c> on purpose: an OpenID Connect end-session flow is a chain of redirects that an XHR cannot
-/// follow, so the UI navigates the browser here (a link, on an explicit user action). Anything that makes the
-/// browser request this URL signs the user out; the impact is an interruption, not data loss or disclosure.
-/// <c>Cache-Control: no-store</c> keeps proxies from replaying it.
+/// A <c>POST</c>, protected by the antiforgery token like every unsafe <c>/api</c> request
+/// (<c>ApiAntiforgeryMiddleware</c> in the client). A <c>GET</c> sign-out would let any other site sign the
+/// user out with an image or a link (log-out CSRF). The UI submits a form with the token in the
+/// <c>__RequestVerificationToken</c> field: a full navigation, not <c>fetch</c>, because an OpenID Connect
+/// end-session flow is a chain of redirects that an XHR cannot follow. The 302 answer to a form post is
+/// followed with a <c>GET</c>, so the identity provider's end-session page and <c>/signedout</c> work as
+/// before. <c>Cache-Control: no-store</c> keeps proxies from storing the answer.
 /// </para>
 /// <para>
 /// The Ísland.is sign-out only runs for a session held in the authentication cookie, which is what every real
@@ -39,14 +42,15 @@ public class SignOutEndpoint : EndpointWithoutRequest
     /// <inheritdoc />
     public override void Configure()
     {
-        Get(Route);
+        Post(Route);
 
         Description(d => d.Produces(StatusCodes.Status302Found)
+                          .Produces(StatusCodes.Status400BadRequest)
                           .Produces(StatusCodes.Status401Unauthorized));
         Summary(s =>
                 {
                     s.Summary = "Sign out";
-                    s.Description = "Ends the cookie session and the Ísland.is session, and redirects the browser. Navigate to it; do not call it with fetch.";
+                    s.Description = "Ends the cookie session and the Ísland.is session, and redirects the browser. Submit a form to it with the antiforgery token in the __RequestVerificationToken field; do not call it with fetch.";
                 });
     }
 

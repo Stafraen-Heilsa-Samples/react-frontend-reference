@@ -150,17 +150,4 @@ public class AuthorizationTests(TemplateWebClientFactory factory)
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
-
-    [Fact]
-    public async Task SignOut_DevelopmentStyleSession_RedirectsToSignedOutPageAsync()
-    {
-        // No authentication cookie, so there is no Ísland.is session to end: straight to /signedout.
-        using var client = factory.CreateNonRedirectingClient();
-
-        using var response = await client.GetAsync(new Uri("/api/session/signout", UriKind.Relative));
-
-        response.StatusCode.Should().Be(HttpStatusCode.Redirect);
-        response.Headers.Location!.ToString().Should().Be("/signedout");
-        response.Headers.CacheControl!.NoStore.Should().BeTrue();
-    }
 }

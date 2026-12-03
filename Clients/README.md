@@ -11,7 +11,7 @@ The ASP.NET Core service that is the whole deployable unit: it provides the API,
 | `Program.cs` | Composition root: configuration, logging, service registries, authentication, authorization, the middleware pipeline |
 | `Authentication/` | `DevelopmentAuthenticationHandler` and its registration (`#if DEBUG`, local runs only); `ApiCookieAuthenticationEvents` (403 instead of a redirect for `/api`) |
 | `Authorization/` | `AuthorizationPolicies`: application access as default and fallback policy, one policy per `<Scope>-<Operation>` permission |
-| `Middleware/` | `ApiUnauthorizedMiddleware`: unauthenticated `/api` requests get 401, not a redirect |
+| `Middleware/` | `ApiUnauthorizedMiddleware`: unauthenticated `/api` requests get 401, not a redirect. `ApiAntiforgeryMiddleware`: unsafe `/api` requests without a valid antiforgery token get 400; `GET /api/session` issues the token (ADR 0003) |
 | `Hosting/` | Serving `/assets` and the React fallback route |
 | `Pages/` | The three anonymous system pages: `/accessdenied`, `/signedout`, `/Error` |
 | `appsettings.json` | Placeholders only; secrets come from user secrets locally and from `appsettings.override.json` when deployed |

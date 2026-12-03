@@ -25,7 +25,7 @@
 
 Both sign-ins end in the same cookie session. The browser holds only that cookie; the React code never sees a token. **Having considered** a JWT bearer token held by the React app (needs token storage in the browser, kafli 12.4 forbids it) and a hand-written OpenID Connect setup (custom security code is not allowed, kafli 12.1), **to achieve** the same sign-in, session and sign-out behaviour as the buyer's other applications, **accepting that** the sample cannot complete a real sign-in without a registered client (section 4 covers local runs).
 
-Sign-out is `GET /api/session/signout`, reached by navigating (a link), because an OpenID Connect end-session flow is a redirect chain that `fetch` cannot follow. It ends the cookie session, signs out of Ísland.is when the session came from a sign-in, clears the server session and lands on `/signedout`.
+Sign-out is `POST /api/session/signout`, submitted as a form with the antiforgery token (a full navigation, because an OpenID Connect end-session flow is a redirect chain that `fetch` cannot follow; a POST, because a GET sign-out is log-out CSRF, see [ADR 0003](0003-antiforgery.md)). It ends the cookie session, signs out of Ísland.is when the session came from a sign-in, clears the server session and lands on `/signedout`.
 
 ## 2. Authorization: claims, `<Scope>-<Operation>`
 
