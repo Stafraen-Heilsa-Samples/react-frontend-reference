@@ -56,7 +56,7 @@ app.MapReactUiFallback();      // MapFallbackToFile("index.html") behind the fal
 
 ## Docker and Kubernetes
 
-- `Dockerfile` copies the `dotnet publish` output into `mcr.microsoft.com/dotnet/aspnet` and runs as `$APP_UID`. No build, no Node.js in the image (Viðaukar 6.5, 19.2).
+- `Dockerfile` copies the `dotnet publish` output into `mcr.microsoft.com/dotnet/aspnet` and runs as `$APP_UID`. No build, no Node.js in the image (Viðaukar 6.3, 19.2).
 - `.kube/deployments/TEMPLATE-ui-web/` is the only chart. There is no separate UI deployment.
 
 ## Rules

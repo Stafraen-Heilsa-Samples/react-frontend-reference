@@ -3,7 +3,7 @@
 #
 # Nothing is built here. CI runs `dotnet publish`, whose MSBuild target has already run
 # `npm ci` and `npm run build` into wwwroot, and the Docker build context is that publish
-# folder (Viðaukar 6.5 and 19.2). There is no Node.js in this image.
+# folder (Viðaukar 6.3 and 19.2). There is no Node.js in this image.
 #
 # Build locally:
 #   dotnet publish Clients/TemplateWebClient/TemplateWebClient.csproj -c Release -o publish

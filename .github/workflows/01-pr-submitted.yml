@@ -61,7 +61,8 @@ jobs:
         run: npm ci
 
       # Lint (warnings are errors), formatting and unit tests with coverage for the React UI,
-      # Þróunarhandbók 6. útg., kafli 6.3, 8.2.2.8 and Viðaukar 15.3-15.4.
+      # Þróunarhandbók 6. útg., kafli 8.2.2.8 and Viðaukar 15.3-15.4; Handbók um afhendingu
+      # hugbúnaðar SH, 1. útgáfa (janúar 2027) (delivery handbook), chapter 7.2.
       # The type check runs as part of `npm run build` inside the .NET build below.
       - name: Lint React UI
         run: npm run lint

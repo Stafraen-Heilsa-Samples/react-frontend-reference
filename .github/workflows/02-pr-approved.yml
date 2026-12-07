@@ -45,7 +45,7 @@ jobs:
 
   ###########################################################
   # Packages the publish output from workflow 1 (API + React UI in wwwroot). Nothing is built here
-  # (Viðaukar 6.5): the image only wraps the already built and tested service.
+  # (Viðaukar 6.3): the image only wraps the already built and tested service.
   docker-repo:
     if: github.event.review.state == 'approved' && (needs.verify.outputs.prefix == 'release' || needs.verify.outputs.prefix == 'qa' || needs.verify.outputs.prefix == 'test')
     runs-on: ubuntu-latest

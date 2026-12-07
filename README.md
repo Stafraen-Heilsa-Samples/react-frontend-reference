@@ -20,7 +20,7 @@ The solution meets kafli 8.2.2.14 and 8.2.2.10 as follows:
 - **Front-end build inside the .NET build.** `TemplateWebClient.csproj` has an MSBuild target, `BuildFrontend`, with `BeforeTargets="Build"`. It runs `npm ci` (only when `package-lock.json` changed) and `npm run build` (`tsc --noEmit && vite build`) and writes to `Clients/TemplateWebClient/wwwroot`. `Inputs`/`Outputs` keep it incremental.
 - **A front-end error fails the build.** A TypeScript error stops `dotnet build` with `error TS....` and `MSB3073`.
 - **One command starts everything.** `dotnet run --project Clients/TemplateWebClient`, or the Run button in Visual Studio or Rider.
-- **Publish and Docker.** A `PublishFrontend` target adds the generated files to `dotnet publish` (without source maps). The `Dockerfile` only packages that publish output (Viðaukar 6.5); CI does the build.
+- **Publish and Docker.** A `PublishFrontend` target adds the generated files to `dotnet publish` (without source maps). The `Dockerfile` only packages that publish output (Viðaukar 6.3); CI does the build.
 
 The choice of a hosted React UI, the build route, the TypeScript version (5.9.3), client-side routing and the remaining dependencies are recorded in [ADR 0001](Docs/adr/0001-hosted-react-ui.md).
 

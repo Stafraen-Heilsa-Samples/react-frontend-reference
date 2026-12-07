@@ -1,6 +1,6 @@
 # Test Rules — React Thin Client
 
-> **Sources:** Technology Policy for Digital Solutions, 1st edition, April 2026; Þróunarhandbók 6. útg. (January 2027)
+> **Sources:** Tæknistefna SH, 3. útg. (January 2027); Þróunarhandbók SH, 6. útg. (January 2027); Handbók um afhendingu hugbúnaðar SH, 1. útg. (January 2027)
 > **Core principle:** Automated tests are part of every delivery. Home-built test frameworks are prohibited.
 
 ---
